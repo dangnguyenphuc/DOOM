@@ -593,11 +593,6 @@ void M_LoadSelect(int choice)
 //
 void M_LoadGame (int choice)
 {
-    if (netgame)
-    {
-	M_StartMessage(LOADNET,NULL,false);
-	return;
-    }
 	
     M_SetupNextMenu(&LoadDef);
     M_ReadSaveStrings();
@@ -727,11 +722,6 @@ void M_QuickLoadResponse(int ch)
 
 void M_QuickLoad(void)
 {
-    if (netgame)
-    {
-	M_StartMessage(QLOADNET,NULL,false);
-	return;
-    }
 	
     if (quickSaveSlot < 0)
     {
@@ -872,7 +862,7 @@ void M_DrawNewGame(void)
 
 void M_NewGame(int choice)
 {
-    if (netgame && !demoplayback)
+    if (!demoplayback)
     {
 	M_StartMessage(NEWGAME,NULL,false);
 	return;
@@ -1012,12 +1002,6 @@ void M_EndGame(int choice)
 	return;
     }
 	
-    if (netgame)
-    {
-	M_StartMessage(NETEND,NULL,false);
-	return;
-    }
-	
     M_StartMessage(ENDGAME,M_EndGameResponse,true);
 }
 
@@ -1081,15 +1065,7 @@ void M_QuitResponse(int ch)
 {
     if (ch != 'y')
 	return;
-    if (!netgame)
-    {
-	if (gamemode == commercial)
-	    S_StartSound(NULL,quitsounds2[(gametic>>2)&7]);
-	else
-	    S_StartSound(NULL,quitsounds[(gametic>>2)&7]);
 	I_WaitVBL(105);
-    }
-    I_Quit ();
 }
 
 
@@ -1097,12 +1073,7 @@ void M_QuitResponse(int ch)
 
 void M_QuitDOOM(int choice)
 {
-  // We pick index 0 which is language sensitive,
-  //  or one at random, between 1 and maximum number.
-  if (language != english )
-    sprintf(endstring,"%s\n\n"DOSY, endmsg[0] );
-  else
-    sprintf(endstring,"%s\n\n"DOSY, endmsg[ (gametic%(NUM_QUITMESSAGES-2))+1 ]);
+  sprintf(endstring,"%s\n\n"DOSY, endmsg[ (gametic%(NUM_QUITMESSAGES-2))+1 ]);
   
   M_StartMessage(endstring,M_QuitResponse,true);
 }

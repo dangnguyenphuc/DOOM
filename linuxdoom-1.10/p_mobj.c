@@ -651,12 +651,10 @@ void P_SpawnPlayer (mapthing_t* mthing)
     int			i;
 
     // not playing?
-    if (!playeringame[mthing->type-1])
+    if (!playeringame)
 	return;					
-		
-    p = &players[mthing->type-1];
 
-    if (p->playerstate == PST_REBORN)
+    if (player->playerstate == PST_REBORN)
 	G_PlayerReborn (mthing->type-1);
 
     x 		= mthing->x << FRACBITS;
@@ -669,21 +667,21 @@ void P_SpawnPlayer (mapthing_t* mthing)
 	mobj->flags |= (mthing->type-1)<<MF_TRANSSHIFT;
 		
     mobj->angle	= ANG45 * (mthing->angle/45);
-    mobj->player = p;
-    mobj->health = p->health;
+    mobj->player = player;
+    mobj->health = player->health;
 
-    p->mo = mobj;
-    p->playerstate = PST_LIVE;	
-    p->refire = 0;
-    p->message = NULL;
-    p->damagecount = 0;
-    p->bonuscount = 0;
-    p->extralight = 0;
-    p->fixedcolormap = 0;
-    p->viewheight = VIEWHEIGHT;
+    player->mo = mobj;
+    player->playerstate = PST_LIVE;	
+    player->refire = 0;
+    player->message = NULL;
+    player->damagecount = 0;
+    player->bonuscount = 0;
+    player->extralight = 0;
+    player->fixedcolormap = 0;
+    player->viewheight = VIEWHEIGHT;
 
     // setup gun psprite
-    P_SetupPsprites (p);
+    P_SetupPsprites (player);
     
     // give all cards in death match mode
     if (deathmatch)
@@ -729,7 +727,7 @@ void P_SpawnMapThing (mapthing_t* mthing)
     if (mthing->type <= 4)
     {
 	// save spots for respawning in network games
-	playerstarts[mthing->type-1] = *mthing;
+	playerstart= *mthing;
 	if (!deathmatch)
 	    P_SpawnPlayer (mthing);
 

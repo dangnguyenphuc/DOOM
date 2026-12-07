@@ -110,7 +110,7 @@ byte*		rejectmatrix;
 
 mapthing_t	deathmatchstarts[MAX_DEATHMATCH_STARTS];
 mapthing_t*	deathmatch_p;
-mapthing_t	playerstarts[MAXPLAYERS];
+mapthing_t	playerstart;
 
 
 
@@ -593,11 +593,8 @@ P_SetupLevel
 	
     totalkills = totalitems = totalsecret = wminfo.maxfrags = 0;
     wminfo.partime = 180;
-    for (i=0 ; i<MAXPLAYERS ; i++)
-    {
-	players[i].killcount = players[i].secretcount 
-	    = players[i].itemcount = 0;
-    }
+	player.killcount = player.secretcount 
+	    = player.itemcount = 0;
 
     // Initial height of PointOfView
     // will be set by player think.

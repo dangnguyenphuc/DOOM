@@ -59,14 +59,14 @@ doomdata_t*	netbuffer;		// points inside doomcom
 
 ticcmd_t	localcmds[BACKUPTICS];
 
-ticcmd_t        netcmds[MAXPLAYERS][BACKUPTICS];
+ticcmd_t        netcmds[BACKUPTICS];
 int         	nettics[MAXNETNODES];
 boolean		nodeingame[MAXNETNODES];		// set false as nodes leave game
 boolean		remoteresend[MAXNETNODES];		// set when local needs tics
 int		resendto[MAXNETNODES];			// set when remote needs tics
 int		resendcount[MAXNETNODES];
 
-int		nodeforplayer[MAXPLAYERS];
+int		nodeforplayer;
 
 int             maketic;
 int		lastnettic;
@@ -155,9 +155,6 @@ HSendPacket
 
     if (demoplayback)
 	return;
-
-    if (!netgame)
-	I_Error ("Tried to transmit to another node");
 		
     doomcom->command = CMD_SEND;
     doomcom->remotenode = node;
@@ -199,57 +196,7 @@ boolean HGetPacket (void)
 	return true;
     }
 
-    if (!netgame)
 	return false;
-
-    if (demoplayback)
-	return false;
-		
-    doomcom->command = CMD_GET;
-    I_NetCmd ();
-    
-    if (doomcom->remotenode == -1)
-	return false;
-
-    if (doomcom->datalength != NetbufferSize ())
-    {
-	if (debugfile)
-	    fprintf (debugfile,"bad packet length %i\n",doomcom->datalength);
-	return false;
-    }
-	
-    if (NetbufferChecksum () != (netbuffer->checksum&NCMD_CHECKSUM) )
-    {
-	if (debugfile)
-	    fprintf (debugfile,"bad packet checksum\n");
-	return false;
-    }
-
-    if (debugfile)
-    {
-	int		realretrans;
-	int	i;
-			
-	if (netbuffer->checksum & NCMD_SETUP)
-	    fprintf (debugfile,"setup packet\n");
-	else
-	{
-	    if (netbuffer->checksum & NCMD_RETRANSMIT)
-		realretrans = ExpandTics (netbuffer->retransmitfrom);
-	    else
-		realretrans = -1;
-	    
-	    fprintf (debugfile,"get %i = (%i + %i, R %i)[%i] ",
-		     doomcom->remotenode,
-		     ExpandTics(netbuffer->starttic),
-		     netbuffer->numtics, realretrans, doomcom->datalength);
-
-	    for (i=0 ; i<doomcom->datalength ; i++)
-		fprintf (debugfile,"%i ",((byte *)netbuffer)[i]);
-	    fprintf (debugfile,"\n");
-	}
-    }
-    return true;	
 }
 
 
@@ -288,7 +235,7 @@ void GetPackets (void)
 	    playeringame[netconsole] = false;
 	    strcpy (exitmsg, "Player 1 left the game");
 	    exitmsg[7] += netconsole;
-	    players[consoleplayer].message = exitmsg;
+	    player.message = exitmsg;
 	    if (demorecording)
 		G_CheckDemoStatus ();
 	    continue;
@@ -571,8 +518,6 @@ void D_CheckNetGame (void)
     
     netbuffer = &doomcom->data;
     consoleplayer = displayplayer = doomcom->consoleplayer;
-    if (netgame)
-	D_ArbitrateNetStart ();
 
     printf ("startskill %i  deathmatch: %i  startmap: %i  startepisode: %i\n",
 	    startskill, deathmatch, startmap, startepisode);
@@ -583,13 +528,8 @@ void D_CheckNetGame (void)
     if (maxsend<1)
 	maxsend = 1;
 			
-    for (i=0 ; i<doomcom->numplayers ; i++)
-	playeringame[i] = true;
     for (i=0 ; i<doomcom->numnodes ; i++)
 	nodeingame[i] = true;
-	
-    printf ("player %i of %i (%i nodes)\n",
-	    consoleplayer+1, doomcom->numplayers, doomcom->numnodes);
 
 }
 
@@ -606,7 +546,7 @@ void D_QuitNetGame (void)
     if (debugfile)
 	fclose (debugfile);
 		
-    if (!netgame || !usergame || consoleplayer == -1 || demoplayback)
+    if (!usergame || consoleplayer == -1 || demoplayback)
 	return;
 	
     // send a bunch of packets for security

@@ -65,11 +65,6 @@ extern  boolean	modifiedgame;
 
 
 // -------------------------------------------
-// Language.
-extern  Language_t   language;
-
-
-// -------------------------------------------
 // Selected skill type, map etc.
 //
 
@@ -87,9 +82,6 @@ extern  int		gamemap;
 
 // Nightmare mode flag, single player.
 extern  boolean         respawnmonsters;
-
-// Netgame? Only true if >1 player.
-extern  boolean	netgame;
 
 // Flag: true only if started as net deathmatch.
 // An enum might handle altdeath/cooperative better.
@@ -209,10 +201,10 @@ extern	int		gametic;
 
 
 // Bookkeeping on players - state.
-extern	player_t	players[MAXPLAYERS];
+extern	player_t	player;
 
 // Alive? Disconnected?
-extern  boolean		playeringame[MAXPLAYERS];
+extern  boolean		playeringame;
 
 
 // Player spawn spots for deathmatch.
@@ -221,7 +213,7 @@ extern  mapthing_t      deathmatchstarts[MAX_DM_STARTS];
 extern  mapthing_t*	deathmatch_p;
 
 // Player spawn spots.
-extern  mapthing_t      playerstarts[MAXPLAYERS];
+extern  mapthing_t      playerstart;
 
 // Intermission stats.
 // Parameters for world map / intermission.

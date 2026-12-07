@@ -109,7 +109,6 @@ typedef struct
 
     // Info specific to this node.
     short		consoleplayer;
-    short		numplayers;
     
     // These are related to the 3-display mode,
     //  in which two drones looking left and right

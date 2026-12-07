@@ -110,7 +110,7 @@ typedef struct player_s
     boolean		backpack;
     
     // Frags, kills of other players.
-    int			frags[MAXPLAYERS];
+    int			frags;
     weapontype_t	readyweapon;
     
     // Is wp_nochange if not changing.
@@ -206,7 +206,7 @@ typedef struct
     // index of this player in game
     int		pnum;	
 
-    wbplayerstruct_t	plyr[MAXPLAYERS];
+    wbplayerstruct_t	plyr;
 
 } wbstartstruct_t;
 
