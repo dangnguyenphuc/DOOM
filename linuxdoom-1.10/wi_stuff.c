@@ -319,9 +319,9 @@ static int 		bcnt;
 // signals to refresh everything for one frame
 static int 		firstrefresh; 
 
-static int		cnt_kills[MAXPLAYERS];
-static int		cnt_items[MAXPLAYERS];
-static int		cnt_secret[MAXPLAYERS];
+static int		cnt_kills;
+static int		cnt_items;
+static int		cnt_secret;
 static int		cnt_time;
 static int		cnt_par;
 static int		cnt_pause;
@@ -381,10 +381,8 @@ static patch_t*		total;
 static patch_t*		star;
 static patch_t*		bstar;
 
-// "red P[1..MAXPLAYERS]"
 static patch_t*		p;
 
-// "gray P[1..MAXPLAYERS]"
 static patch_t*		bp;
 
  // Name graphics of each level (centered)
@@ -948,13 +946,7 @@ void WI_drawStats(void)
 
 void WI_checkForAccelerate(void)
 {
-    int   i;
-    player_t  *player;
-
-    // check for button presses to skip delays
-    for (i=0, player = players ; i<MAXPLAYERS ; i++, player++)
-    {
-	if (playeringame[i])
+	if (playeringame)
 	{
 	    if (player->cmd.buttons & BT_ATTACK)
 	    {
@@ -973,7 +965,6 @@ void WI_checkForAccelerate(void)
 	    else
 		player->usedown = false;
 	}
-    }
 }
 
 
@@ -1162,16 +1153,8 @@ void WI_loadData(void)
     // dead face
     bstar = W_CacheLumpName("STFDEAD0", PU_STATIC);    
 
-    for (i=0 ; i<MAXPLAYERS ; i++)
-    {
-	// "1,2,3,4"
-	sprintf(name, "STPB%d", i);      
-	p[i] = W_CacheLumpName(name, PU_STATIC);
-
-	// "1,2,3,4"
-	sprintf(name, "WIBP%d", i+1);     
-	bp[i] = W_CacheLumpName(name, PU_STATIC);
-    }
+	p[i] = W_CacheLumpName("STPB1", PU_STATIC);   
+	bp[i] = W_CacheLumpName("WIBP1", PU_STATIC);
 
 }
 
@@ -1273,8 +1256,6 @@ void WI_initVariables(wbstartstruct_t* wbstartstruct)
 	RNGCHECK(wbs->last, 0, 8);
 	RNGCHECK(wbs->next, 0, 8);
     }
-    RNGCHECK(wbs->pnum, 0, MAXPLAYERS);
-    RNGCHECK(wbs->pnum, 0, MAXPLAYERS);
 #endif
 
     acceleratestage = 0;

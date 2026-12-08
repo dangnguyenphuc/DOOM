@@ -598,7 +598,7 @@ P_SetupLevel
 
     // Initial height of PointOfView
     // will be set by player think.
-    players[consoleplayer].viewz = 1; 
+    player.viewz = 1; 
 
     // Make sure all sounds are stopped before Z_FreeTags.
     S_Start ();			
@@ -660,14 +660,13 @@ P_SetupLevel
     deathmatch_p = deathmatchstarts;
     P_LoadThings (lumpnum+ML_THINGS);
     
-    // if deathmatch, randomly spawn the active players
+    // if deathmatch, randomly spawn the active player
     if (deathmatch)
     {
-	for (i=0 ; i<MAXPLAYERS ; i++)
-	    if (playeringame[i])
+	    if (playeringame)
 	    {
-		players[i].mo = NULL;
-		G_DeathMatchSpawnPlayer (i);
+		player.mo = NULL;
+		G_DeathMatchSpawnPlayer ();
 	    }
 			
     }

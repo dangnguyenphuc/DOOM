@@ -1496,7 +1496,6 @@ void A_BossDeath (mobj_t* mo)
     thinker_t*	th;
     mobj_t*	mo2;
     line_t	junk;
-    int		i;
 		
     if ( gamemode == commercial)
     {
@@ -1563,13 +1562,7 @@ void A_BossDeath (mobj_t* mo)
 		
     }
 
-    
-    // make sure there is a player alive for victory
-    for (i=0 ; i<MAXPLAYERS ; i++)
-	if (playeringame[i] && players[i].health > 0)
-	    break;
-    
-    if (i==MAXPLAYERS)
+	if (!playeringame || player.health <= 0)
 	return;	// no one left alive, so do not end game
     
     // scan the remaining thinkers to see

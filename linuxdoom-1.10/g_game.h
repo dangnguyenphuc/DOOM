@@ -31,7 +31,7 @@
 //
 // GAME
 //
-void G_DeathMatchSpawnPlayer (int playernum);
+void G_DeathMatchSpawnPlayer ();
 
 void G_InitNew (skill_t skill, int episode, int map);
 

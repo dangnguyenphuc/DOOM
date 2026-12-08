@@ -756,7 +756,7 @@ void I_InitGraphics(void)
 	    I_Error("bad -geom parameter");
     }
 
-    // open the display
+    // dangnp: open the display
     X_display = XOpenDisplay(displayname);
     if (!X_display)
     {

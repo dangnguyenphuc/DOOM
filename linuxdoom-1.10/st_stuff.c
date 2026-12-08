@@ -532,8 +532,6 @@ ST_Responder (event_t* ev)
   // if a user keypress...
   else if (ev->type == ev_keydown)
   {
-    if (!netgame)
-    {
       // b. - enabled for more debug fun.
       // if (gameskill != sk_nightmare) {
       
@@ -657,12 +655,11 @@ ST_Responder (event_t* ev)
       {
 	static char	buf[ST_MSGWIDTH];
 	sprintf(buf, "ang=0x%x;x,y=(0x%x,0x%x)",
-		players[consoleplayer].mo->angle,
-		players[consoleplayer].mo->x,
-		players[consoleplayer].mo->y);
+		player.mo->angle,
+		player.mo->x,
+		player.mo->y);
 	plyr->message = buf;
       }
-    }
     
     // 'clev' change-level cheat
     if (cht_CheckCheat(&cheat_clev, ev->data1))
@@ -1149,7 +1146,7 @@ void ST_loadGraphics(void)
 	arms[i][1] = shortnum[i+2]; 
     }
 
-    // face backgrounds for different color players
+    // face backgrounds for different color player
     sprintf(namebuf, "STFB%d", consoleplayer);
     faceback = (patch_t *) W_CacheLumpName(namebuf, PU_STATIC);
 
@@ -1235,7 +1232,7 @@ void ST_initData(void)
     int		i;
 
     st_firsttime = true;
-    plyr = &players[consoleplayer];
+    plyr = &player;
 
     st_clock = 0;
     st_chatstate = StartChatState;

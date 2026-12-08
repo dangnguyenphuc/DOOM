@@ -31,7 +31,7 @@
 
 // Called by C_Ticker,
 // can call G_PlayerExited.
-// Carries out all thinking of monsters and players.
+// Carries out all thinking of monsters and player.
 void P_Ticker (void);
 
 

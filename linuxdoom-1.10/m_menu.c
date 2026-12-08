@@ -54,12 +54,9 @@ rcsid[] = "$Id: m_menu.c,v 1.7 1997/02/03 22:45:10 b1 Exp $";
 #include "m_argv.h"
 #include "m_swap.h"
 
-#include "s_sound.h"
-
 #include "doomstat.h"
 
 // Data.
-#include "sounds.h"
 
 #include "m_menu.h"
 
@@ -191,14 +188,10 @@ void M_ReadThis(int choice);
 void M_ReadThis2(int choice);
 void M_QuitDOOM(int choice);
 
-void M_ChangeMessages(int choice);
 void M_ChangeSensitivity(int choice);
-void M_SfxVol(int choice);
-void M_MusicVol(int choice);
 void M_ChangeDetail(int choice);
 void M_SizeDisplay(int choice);
 void M_StartGame(int choice);
-void M_Sound(int choice);
 
 void M_FinishReadThis(int choice);
 void M_LoadSelect(int choice);
@@ -213,7 +206,6 @@ void M_DrawReadThis2(void);
 void M_DrawNewGame(void);
 void M_DrawEpisode(void);
 void M_DrawOptions(void);
-void M_DrawSound(void);
 void M_DrawLoad(void);
 void M_DrawSave(void);
 
@@ -345,20 +337,17 @@ enum
     option_empty1,
     mousesens,
     option_empty2,
-    soundvol,
     opt_end
 } options_e;
 
 menuitem_t OptionsMenu[]=
 {
     {1,"M_ENDGAM",	M_EndGame,'e'},
-    {1,"M_MESSG",	M_ChangeMessages,'m'},
     {1,"M_DETAIL",	M_ChangeDetail,'g'},
     {2,"M_SCRNSZ",	M_SizeDisplay,'s'},
     {-1,"",0},
     {2,"M_MSENS",	M_ChangeSensitivity,'m'},
     {-1,"",0},
-    {1,"M_SVOL",	M_Sound,'s'}
 };
 
 menu_t  OptionsDef =
@@ -413,36 +402,6 @@ menu_t  ReadDef2 =
     ReadMenu2,
     M_DrawReadThis2,
     330,175,
-    0
-};
-
-//
-// SOUND VOLUME MENU
-//
-enum
-{
-    sfx_vol,
-    sfx_empty1,
-    music_vol,
-    sfx_empty2,
-    sound_end
-} sound_e;
-
-menuitem_t SoundMenu[]=
-{
-    {2,"M_SFXVOL",M_SfxVol,'s'},
-    {-1,"",0},
-    {2,"M_MUSVOL",M_MusicVol,'m'},
-    {-1,"",0}
-};
-
-menu_t  SoundDef =
-{
-    sound_end,
-    &OptionsDef,
-    SoundMenu,
-    M_DrawSound,
-    80,64,
     0
 };
 
@@ -781,61 +740,6 @@ void M_DrawReadThis2(void)
 }
 
 
-//
-// Change Sfx & Music volumes
-//
-void M_DrawSound(void)
-{
-    V_DrawPatchDirect (60,38,0,W_CacheLumpName("M_SVOL",PU_CACHE));
-
-    M_DrawThermo(SoundDef.x,SoundDef.y+LINEHEIGHT*(sfx_vol+1),
-		 16,snd_SfxVolume);
-
-    M_DrawThermo(SoundDef.x,SoundDef.y+LINEHEIGHT*(music_vol+1),
-		 16,snd_MusicVolume);
-}
-
-void M_Sound(int choice)
-{
-    M_SetupNextMenu(&SoundDef);
-}
-
-void M_SfxVol(int choice)
-{
-    switch(choice)
-    {
-      case 0:
-	if (snd_SfxVolume)
-	    snd_SfxVolume--;
-	break;
-      case 1:
-	if (snd_SfxVolume < 15)
-	    snd_SfxVolume++;
-	break;
-    }
-	
-    S_SetSfxVolume(snd_SfxVolume /* *8 */);
-}
-
-void M_MusicVol(int choice)
-{
-    switch(choice)
-    {
-      case 0:
-	if (snd_MusicVolume)
-	    snd_MusicVolume--;
-	break;
-      case 1:
-	if (snd_MusicVolume < 15)
-	    snd_MusicVolume++;
-	break;
-    }
-	
-    S_SetMusicVolume(snd_MusicVolume /* *8 */);
-}
-
-
-
 
 //
 // M_DrawMainMenu
@@ -957,24 +861,6 @@ void M_Options(int choice)
     M_SetupNextMenu(&OptionsDef);
 }
 
-
-
-//
-//      Toggle messages on/off
-//
-void M_ChangeMessages(int choice)
-{
-    // warning: unused parameter `int choice'
-    choice = 0;
-    showMessages = 1 - showMessages;
-	
-    if (!showMessages)
-	players[consoleplayer].message = MSGOFF;
-    else
-	players[consoleplayer].message = MSGON ;
-
-    message_dontfuckwithme = true;
-}
 
 
 //
@@ -1518,12 +1404,6 @@ boolean M_Responder (event_t* ev)
 	    M_LoadGame(0);
 	    return true;
 				
-	  case KEY_F4:            // Sound Volume
-	    M_StartControlPanel ();
-	    currentMenu = &SoundDef;
-	    itemOn = sfx_vol;
-	    return true;
-				
 	  case KEY_F5:            // Detail toggle
 	    M_ChangeDetail(0);
 	    return true;
@@ -1534,10 +1414,6 @@ boolean M_Responder (event_t* ev)
 				
 	  case KEY_F7:            // End game
 	    M_EndGame(0);
-	    return true;
-				
-	  case KEY_F8:            // Toggle messages
-	    M_ChangeMessages(0);
 	    return true;
 				
 	  case KEY_F9:            // Quickload

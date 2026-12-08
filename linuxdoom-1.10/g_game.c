@@ -1027,7 +1027,7 @@ void G_WorldDone (void)
     gameaction = ga_worlddone; 
 
     if (secretexit) 
-	players[consoleplayer].didsecret = true; 
+	player.didsecret = true; 
 
     if ( gamemode == commercial )
     {
@@ -1174,7 +1174,7 @@ void G_DoSaveGame (void)
     *save_p++ = leveltime>>8; 
     *save_p++ = leveltime; 
  
-    P_ArchivePlayers (); 
+    P_ArchivePlayer (); 
     P_ArchiveWorld (); 
     P_ArchiveThinkers (); 
     P_ArchiveSpecials (); 

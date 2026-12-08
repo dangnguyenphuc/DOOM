@@ -209,18 +209,13 @@ void F_Ticker (void)
     if ( (gamemode == commercial)
       && ( finalecount > 50) )
     {
-      // go on to the next level
-      for (i=0 ; i<MAXPLAYERS ; i++)
-	if (players[i].cmd.buttons)
-	  break;
-				
-      if (i < MAXPLAYERS)
-      {	
+	if (player.cmd.buttons)
+	{
 	if (gamemap == 30)
 	  F_StartCast ();
 	else
 	  gameaction = ga_worlddone;
-      }
+	}
     }
     
     // advance animation
@@ -240,9 +235,6 @@ void F_Ticker (void)
 	finalecount = 0;
 	finalestage = 1;
 	wipegamestate = -1;		// force a wipe
-	if (gameepisode == 3)
-	    S_StartMusic (mus_bunny);
-    }
 }
 
 
