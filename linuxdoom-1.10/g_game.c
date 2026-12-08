@@ -76,10 +76,10 @@ rcsid[] = "$Id: g_game.c,v 1.8 1997/02/03 22:45:09 b1 Exp $";
 boolean	G_CheckDemoStatus (void); 
 void	G_ReadDemoTiccmd (ticcmd_t* cmd); 
 void	G_WriteDemoTiccmd (ticcmd_t* cmd); 
-void	G_PlayerReborn (int player); 
+void	G_PlayerReborn (); 
 void	G_InitNew (skill_t skill, int episode, int map); 
  
-void	G_DoReborn (int playernum); 
+void	G_DoReborn (); 
  
 void	G_DoLoadLevel (void); 
 void	G_DoNewGame (void); 
@@ -466,8 +466,7 @@ void G_DoLoadLevel (void)
 
 
 	if (playeringame && player.playerstate == PST_DEAD) 
-	    player.playerstate = PST_REBORN; 
-	memset (player.frags,0,sizeof(player.frags)); 
+	    player.playerstate = PST_REBORN;
 		 
     P_SetupLevel (gameepisode, gamemap, 0, gameskill);    
     displayplayer = consoleplayer;		// view the guy you are playing    
@@ -735,21 +734,18 @@ void G_PlayerFinishLevel ()
 void G_PlayerReborn () 
 {
     player_t* p;
-    int		i; 
-    int		frags; 
+    int		i;
     int		killcount;
     int		itemcount;
     int		secretcount; 
 	 
-    memcpy (frags,player.frags,sizeof(frags)); 
     killcount = player.killcount; 
     itemcount = player.itemcount; 
     secretcount = player.secretcount; 
 	 
     p = &player; 
     memset (p, 0, sizeof(*p)); 
- 
-    memcpy (player.frags, frags, sizeof(player.frags)); 
+
     player.killcount = killcount; 
     player.itemcount = itemcount; 
     player.secretcount = secretcount; 
@@ -1010,9 +1006,7 @@ void G_DoCompleted (void)
 	wminfo.plyr.skills = player.killcount; 
 	wminfo.plyr.sitems = player.itemcount; 
 	wminfo.plyr.ssecret = player.secretcount; 
-	wminfo.plyr.stime = leveltime; 
-	memcpy (wminfo.plyr.frags, player.frags 
-		, sizeof(wminfo.plyr.frags)); 
+	wminfo.plyr.stime = leveltime;
  
     gamestate = GS_INTERMISSION; 
     viewactive = false; 

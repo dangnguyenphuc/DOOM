@@ -30,17 +30,14 @@ rcsid[] = "$Id: p_mobj.c,v 1.5 1997/02/03 22:45:12 b1 Exp $";
 
 #include "doomdef.h"
 #include "p_local.h"
-#include "sounds.h"
 
 #include "st_stuff.h"
 #include "hu_stuff.h"
 
-#include "s_sound.h"
-
 #include "doomstat.h"
 
 
-void G_PlayerReborn (int player);
+void G_PlayerReborn ();
 void P_SpawnMapThing (mapthing_t*	mthing);
 
 
@@ -99,9 +96,6 @@ void P_ExplodeMissile (mobj_t* mo)
 	mo->tics = 1;
 
     mo->flags &= ~MF_MISSILE;
-
-    if (mo->info->deathsound)
-	S_StartSound (mo, mo->info->deathsound);
 }
 
 
@@ -304,7 +298,6 @@ void P_ZMovement (mobj_t* mo)
 		// after hitting the ground (hard),
 		// and utter appropriate sound.
 		mo->player->deltaviewheight = mo->momz>>3;
-		S_StartSound (mo, sfx_oof);
 	    }
 	    mo->momz = 0;
 	}
@@ -374,16 +367,12 @@ P_NightmareRespawn (mobj_t* mobj)
     // because of removal of the body?
     mo = P_SpawnMobj (mobj->x,
 		      mobj->y,
-		      mobj->subsector->sector->floorheight , MT_TFOG); 
-    // initiate teleport sound
-    S_StartSound (mo, sfx_telept);
+		      mobj->subsector->sector->floorheight , MT_TFOG);
 
     // spawn a teleport fog at the new spot
     ss = R_PointInSubsector (x,y); 
 
     mo = P_SpawnMobj (x, y, ss->sector->floorheight , MT_TFOG); 
-
-    S_StartSound (mo, sfx_telept);
 
     // spawn the new monster
     mthing = &mobj->spawnpoint;
@@ -606,8 +595,7 @@ void P_RespawnSpecials (void)
 	  
     // spawn a teleport fog at the new spot
     ss = R_PointInSubsector (x,y); 
-    mo = P_SpawnMobj (x, y, ss->sector->floorheight , MT_IFOG); 
-    S_StartSound (mo, sfx_itmbk);
+    mo = P_SpawnMobj (x, y, ss->sector->floorheight , MT_IFOG);
 
     // find which type to spawn
     for (i=0 ; i< NUMMOBJTYPES ; i++)
@@ -654,8 +642,8 @@ void P_SpawnPlayer (mapthing_t* mthing)
     if (!playeringame)
 	return;					
 
-    if (player->playerstate == PST_REBORN)
-	G_PlayerReborn (mthing->type-1);
+    if (p->playerstate == PST_REBORN)
+	G_PlayerReborn ();
 
     x 		= mthing->x << FRACBITS;
     y 		= mthing->y << FRACBITS;
@@ -667,21 +655,21 @@ void P_SpawnPlayer (mapthing_t* mthing)
 	mobj->flags |= (mthing->type-1)<<MF_TRANSSHIFT;
 		
     mobj->angle	= ANG45 * (mthing->angle/45);
-    mobj->player = player;
-    mobj->health = player->health;
+    mobj->player = p;
+    mobj->health = p->health;
 
-    player->mo = mobj;
-    player->playerstate = PST_LIVE;	
-    player->refire = 0;
-    player->message = NULL;
-    player->damagecount = 0;
-    player->bonuscount = 0;
-    player->extralight = 0;
-    player->fixedcolormap = 0;
-    player->viewheight = VIEWHEIGHT;
+    p->mo = mobj;
+    p->playerstate = PST_LIVE;	
+    p->refire = 0;
+    p->message = NULL;
+    p->damagecount = 0;
+    p->bonuscount = 0;
+    p->extralight = 0;
+    p->fixedcolormap = 0;
+    p->viewheight = VIEWHEIGHT;
 
     // setup gun psprite
-    P_SetupPsprites (player);
+    P_SetupPsprites (p);
     
     // give all cards in death match mode
     if (deathmatch)
@@ -896,9 +884,6 @@ P_SpawnMissile
     th = P_SpawnMobj (source->x,
 		      source->y,
 		      source->z + 4*8*FRACUNIT, type);
-    
-    if (th->info->seesound)
-	S_StartSound (th, th->info->seesound);
 
     th->target = source;	// where it came from
     an = R_PointToAngle2 (source->x, source->y, dest->x, dest->y);	
@@ -969,9 +954,6 @@ P_SpawnPlayerMissile
     z = source->z + 4*8*FRACUNIT;
 	
     th = P_SpawnMobj (x,y,z, type);
-
-    if (th->info->seesound)
-	S_StartSound (th, th->info->seesound);
 
     th->target = source;
     th->angle = an;

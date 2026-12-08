@@ -35,13 +35,10 @@ rcsid[] = "$Id: hu_stuff.c,v 1.4 1997/02/03 16:47:52 b1 Exp $";
 #include "hu_lib.h"
 #include "w_wad.h"
 
-#include "s_sound.h"
-
 #include "doomstat.h"
 
 // Data.
 #include "dstrings.h"
-#include "sounds.h"
 
 //
 // Locally used constants, shortcuts.
@@ -60,21 +57,6 @@ rcsid[] = "$Id: hu_stuff.c,v 1.4 1997/02/03 16:47:52 b1 Exp $";
 #define HU_INPUTWIDTH	64
 #define HU_INPUTHEIGHT	1
 
-
-
-char*	chat_macros[] =
-{
-    HUSTR_CHATMACRO0,
-    HUSTR_CHATMACRO1,
-    HUSTR_CHATMACRO2,
-    HUSTR_CHATMACRO3,
-    HUSTR_CHATMACRO4,
-    HUSTR_CHATMACRO5,
-    HUSTR_CHATMACRO6,
-    HUSTR_CHATMACRO7,
-    HUSTR_CHATMACRO8,
-    HUSTR_CHATMACRO9
-};
 
 char*	player_names[] =
 {

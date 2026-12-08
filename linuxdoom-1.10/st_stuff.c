@@ -341,9 +341,6 @@ static patch_t*		arms[6][2];
 // ready-weapon widget
 static st_number_t	w_ready;
 
- // in deathmatch only, summary of frags stats
-static st_number_t	w_frags;
-
 // health widget
 static st_percent_t	w_health;
 
@@ -368,11 +365,6 @@ static st_number_t	w_ammo[4];
 
 // max ammo widgets
 static st_number_t	w_maxammo[4]; 
-
-
-
- // number of frags so far in deathmatch
-static int	st_fragscount;
 
 // used to use appopriately pained face
 static int	st_oldhealth = -1;
@@ -968,16 +960,7 @@ void ST_updateWidgets(void)
     st_armson = st_statusbaron && !deathmatch; 
 
     // used by w_frags widget
-    st_fragson = deathmatch && st_statusbaron; 
-    st_fragscount = 0;
-
-    for (i=0 ; i<MAXPLAYERS ; i++)
-    {
-	if (i != consoleplayer)
-	    st_fragscount += plyr->frags[i];
-	else
-	    st_fragscount -= plyr->frags[i];
-    }
+    st_fragson = deathmatch && st_statusbaron;
 
     // get rid of chat window if up because of message
     if (!--st_msgcounter)
@@ -1323,14 +1306,6 @@ void ST_createWidgets(void)
 			   &st_armson);
     }
 
-    // frags sum
-    STlib_initNum(&w_frags,
-		  ST_FRAGSX,
-		  ST_FRAGSY,
-		  tallnum,
-		  &st_fragscount,
-		  &st_fragson,
-		  ST_FRAGSWIDTH);
 
     // faces
     STlib_initMultIcon(&w_faces,

@@ -27,7 +27,6 @@ static const char
 rcsid[] = "$Id: info.c,v 1.3 1997/01/26 07:45:00 b1 Exp $";
 
 // Data.
-#include "sounds.h"
 #include "m_fixed.h"
 
 #ifdef __GNUG__
@@ -68,30 +67,23 @@ void A_FireShotgun();
 void A_Light2();
 void A_FireShotgun2();
 void A_CheckReload();
-void A_OpenShotgun2();
-void A_LoadShotgun2();
 void A_CloseShotgun2();
 void A_FireCGun();
 void A_GunFlash();
 void A_FireMissile();
 void A_Saw();
 void A_FirePlasma();
-void A_BFGsound();
 void A_FireBFG();
 void A_BFGSpray();
 void A_Explode();
 void A_Pain();
-void A_PlayerScream();
 void A_Fall();
-void A_XScream();
 void A_Look();
 void A_Chase();
 void A_FaceTarget();
 void A_PosAttack();
-void A_Scream();
 void A_SPosAttack();
 void A_VileChase();
-void A_VileStart();
 void A_VileTarget();
 void A_VileAttack();
 void A_StartFire();
@@ -122,7 +114,6 @@ void A_CyberAttack();
 void A_PainAttack();
 void A_PainDie();
 void A_KeenDie();
-void A_BrainPain();
 void A_BrainScream();
 void A_BrainDie();
 void A_BrainAwake();
@@ -171,10 +162,8 @@ state_t	states[NUMSTATES] = {
     {SPR_SHT2,0,3,{NULL},S_DSGUN2,0,0},	// S_DSGUN1
     {SPR_SHT2,0,7,{A_FireShotgun2},S_DSGUN3,0,0},	// S_DSGUN2
     {SPR_SHT2,1,7,{NULL},S_DSGUN4,0,0},	// S_DSGUN3
-    {SPR_SHT2,2,7,{A_CheckReload},S_DSGUN5,0,0},	// S_DSGUN4
-    {SPR_SHT2,3,7,{A_OpenShotgun2},S_DSGUN6,0,0},	// S_DSGUN5
-    {SPR_SHT2,4,7,{NULL},S_DSGUN7,0,0},	// S_DSGUN6
-    {SPR_SHT2,5,7,{A_LoadShotgun2},S_DSGUN8,0,0},	// S_DSGUN7
+    {SPR_SHT2,2,7,{A_CheckReload},S_DSGUN6,0,0},	// S_DSGUN4
+    {SPR_SHT2,4,7,{NULL},S_DSGUN8,0,0},	// S_DSGUN6
     {SPR_SHT2,6,6,{NULL},S_DSGUN9,0,0},	// S_DSGUN8
     {SPR_SHT2,7,6,{A_CloseShotgun2},S_DSGUN10,0,0},	// S_DSGUN9
     {SPR_SHT2,0,5,{A_ReFire},S_DSGUN,0,0},	// S_DSGUN10
@@ -217,7 +206,7 @@ state_t	states[NUMSTATES] = {
     {SPR_BFGG,0,1,{A_WeaponReady},S_BFG,0,0},	// S_BFG
     {SPR_BFGG,0,1,{A_Lower},S_BFGDOWN,0,0},	// S_BFGDOWN
     {SPR_BFGG,0,1,{A_Raise},S_BFGUP,0,0},	// S_BFGUP
-    {SPR_BFGG,0,20,{A_BFGsound},S_BFG2,0,0},	// S_BFG1
+    {SPR_BFGG,0,20,{NULL},S_BFG2,0,0},	// S_BFG1
     {SPR_BFGG,1,10,{A_GunFlash},S_BFG3,0,0},	// S_BFG2
     {SPR_BFGG,1,10,{A_FireBFG},S_BFG4,0,0},	// S_BFG3
     {SPR_BFGG,1,20,{A_ReFire},S_BFG,0,0},	// S_BFG4
@@ -291,15 +280,13 @@ state_t	states[NUMSTATES] = {
     {SPR_PLAY,32773,6,{NULL},S_PLAY_ATK1,0,0},	// S_PLAY_ATK2
     {SPR_PLAY,6,4,{NULL},S_PLAY_PAIN2,0,0},	// S_PLAY_PAIN
     {SPR_PLAY,6,4,{A_Pain},S_PLAY,0,0},	// S_PLAY_PAIN2
-    {SPR_PLAY,7,10,{NULL},S_PLAY_DIE2,0,0},	// S_PLAY_DIE1
-    {SPR_PLAY,8,10,{A_PlayerScream},S_PLAY_DIE3,0,0},	// S_PLAY_DIE2
+    {SPR_PLAY,7,10,{NULL},S_PLAY_DIE3,0,0},	// S_PLAY_DIE1
     {SPR_PLAY,9,10,{A_Fall},S_PLAY_DIE4,0,0},	// S_PLAY_DIE3
     {SPR_PLAY,10,10,{NULL},S_PLAY_DIE5,0,0},	// S_PLAY_DIE4
     {SPR_PLAY,11,10,{NULL},S_PLAY_DIE6,0,0},	// S_PLAY_DIE5
     {SPR_PLAY,12,10,{NULL},S_PLAY_DIE7,0,0},	// S_PLAY_DIE6
     {SPR_PLAY,13,-1,{NULL},S_NULL,0,0},	// S_PLAY_DIE7
-    {SPR_PLAY,14,5,{NULL},S_PLAY_XDIE2,0,0},	// S_PLAY_XDIE1
-    {SPR_PLAY,15,5,{A_XScream},S_PLAY_XDIE3,0,0},	// S_PLAY_XDIE2
+    {SPR_PLAY,14,5,{NULL},S_PLAY_XDIE3,0,0},	// S_PLAY_XDIE1
     {SPR_PLAY,16,5,{A_Fall},S_PLAY_XDIE4,0,0},	// S_PLAY_XDIE3
     {SPR_PLAY,17,5,{NULL},S_PLAY_XDIE5,0,0},	// S_PLAY_XDIE4
     {SPR_PLAY,18,5,{NULL},S_PLAY_XDIE6,0,0},	// S_PLAY_XDIE5
@@ -322,13 +309,11 @@ state_t	states[NUMSTATES] = {
     {SPR_POSS,4,8,{NULL},S_POSS_RUN1,0,0},	// S_POSS_ATK3
     {SPR_POSS,6,3,{NULL},S_POSS_PAIN2,0,0},	// S_POSS_PAIN
     {SPR_POSS,6,3,{A_Pain},S_POSS_RUN1,0,0},	// S_POSS_PAIN2
-    {SPR_POSS,7,5,{NULL},S_POSS_DIE2,0,0},	// S_POSS_DIE1
-    {SPR_POSS,8,5,{A_Scream},S_POSS_DIE3,0,0},	// S_POSS_DIE2
+    {SPR_POSS,7,5,{NULL},S_POSS_DIE3,0,0},	// S_POSS_DIE1
     {SPR_POSS,9,5,{A_Fall},S_POSS_DIE4,0,0},	// S_POSS_DIE3
     {SPR_POSS,10,5,{NULL},S_POSS_DIE5,0,0},	// S_POSS_DIE4
     {SPR_POSS,11,-1,{NULL},S_NULL,0,0},	// S_POSS_DIE5
-    {SPR_POSS,12,5,{NULL},S_POSS_XDIE2,0,0},	// S_POSS_XDIE1
-    {SPR_POSS,13,5,{A_XScream},S_POSS_XDIE3,0,0},	// S_POSS_XDIE2
+    {SPR_POSS,12,5,{NULL},S_POSS_XDIE3,0,0},	// S_POSS_XDIE1
     {SPR_POSS,14,5,{A_Fall},S_POSS_XDIE4,0,0},	// S_POSS_XDIE3
     {SPR_POSS,15,5,{NULL},S_POSS_XDIE5,0,0},	// S_POSS_XDIE4
     {SPR_POSS,16,5,{NULL},S_POSS_XDIE6,0,0},	// S_POSS_XDIE5
@@ -355,13 +340,11 @@ state_t	states[NUMSTATES] = {
     {SPR_SPOS,4,10,{NULL},S_SPOS_RUN1,0,0},	// S_SPOS_ATK3
     {SPR_SPOS,6,3,{NULL},S_SPOS_PAIN2,0,0},	// S_SPOS_PAIN
     {SPR_SPOS,6,3,{A_Pain},S_SPOS_RUN1,0,0},	// S_SPOS_PAIN2
-    {SPR_SPOS,7,5,{NULL},S_SPOS_DIE2,0,0},	// S_SPOS_DIE1
-    {SPR_SPOS,8,5,{A_Scream},S_SPOS_DIE3,0,0},	// S_SPOS_DIE2
+    {SPR_SPOS,7,5,{NULL},S_SPOS_DIE3,0,0},	// S_SPOS_DIE1
     {SPR_SPOS,9,5,{A_Fall},S_SPOS_DIE4,0,0},	// S_SPOS_DIE3
     {SPR_SPOS,10,5,{NULL},S_SPOS_DIE5,0,0},	// S_SPOS_DIE4
     {SPR_SPOS,11,-1,{NULL},S_NULL,0,0},	// S_SPOS_DIE5
-    {SPR_SPOS,12,5,{NULL},S_SPOS_XDIE2,0,0},	// S_SPOS_XDIE1
-    {SPR_SPOS,13,5,{A_XScream},S_SPOS_XDIE3,0,0},	// S_SPOS_XDIE2
+    {SPR_SPOS,12,5,{NULL},S_SPOS_XDIE3,0,0},	// S_SPOS_XDIE1
     {SPR_SPOS,14,5,{A_Fall},S_SPOS_XDIE4,0,0},	// S_SPOS_XDIE3
     {SPR_SPOS,15,5,{NULL},S_SPOS_XDIE5,0,0},	// S_SPOS_XDIE4
     {SPR_SPOS,16,5,{NULL},S_SPOS_XDIE6,0,0},	// S_SPOS_XDIE5
@@ -388,7 +371,6 @@ state_t	states[NUMSTATES] = {
     {SPR_VILE,4,2,{A_VileChase},S_VILE_RUN11,0,0},	// S_VILE_RUN10
     {SPR_VILE,5,2,{A_VileChase},S_VILE_RUN12,0,0},	// S_VILE_RUN11
     {SPR_VILE,5,2,{A_VileChase},S_VILE_RUN1,0,0},	// S_VILE_RUN12
-    {SPR_VILE,32774,0,{A_VileStart},S_VILE_ATK2,0,0},	// S_VILE_ATK1
     {SPR_VILE,32774,10,{A_FaceTarget},S_VILE_ATK3,0,0},	// S_VILE_ATK2
     {SPR_VILE,32775,8,{A_VileTarget},S_VILE_ATK4,0,0},	// S_VILE_ATK3
     {SPR_VILE,32776,8,{A_FaceTarget},S_VILE_ATK5,0,0},	// S_VILE_ATK4
@@ -404,8 +386,7 @@ state_t	states[NUMSTATES] = {
     {SPR_VILE,32796,10,{NULL},S_VILE_RUN1,0,0},	// S_VILE_HEAL3
     {SPR_VILE,16,5,{NULL},S_VILE_PAIN2,0,0},	// S_VILE_PAIN
     {SPR_VILE,16,5,{A_Pain},S_VILE_RUN1,0,0},	// S_VILE_PAIN2
-    {SPR_VILE,16,7,{NULL},S_VILE_DIE2,0,0},	// S_VILE_DIE1
-    {SPR_VILE,17,7,{A_Scream},S_VILE_DIE3,0,0},	// S_VILE_DIE2
+    {SPR_VILE,16,7,{NULL},S_VILE_DIE3,0,0},	// S_VILE_DIE1
     {SPR_VILE,18,7,{A_Fall},S_VILE_DIE4,0,0},	// S_VILE_DIE3
     {SPR_VILE,19,7,{NULL},S_VILE_DIE5,0,0},	// S_VILE_DIE4
     {SPR_VILE,20,7,{NULL},S_VILE_DIE6,0,0},	// S_VILE_DIE5
@@ -479,8 +460,7 @@ state_t	states[NUMSTATES] = {
     {SPR_SKEL,11,5,{NULL},S_SKEL_PAIN2,0,0},	// S_SKEL_PAIN
     {SPR_SKEL,11,5,{A_Pain},S_SKEL_RUN1,0,0},	// S_SKEL_PAIN2
     {SPR_SKEL,11,7,{NULL},S_SKEL_DIE2,0,0},	// S_SKEL_DIE1
-    {SPR_SKEL,12,7,{NULL},S_SKEL_DIE3,0,0},	// S_SKEL_DIE2
-    {SPR_SKEL,13,7,{A_Scream},S_SKEL_DIE4,0,0},	// S_SKEL_DIE3
+    {SPR_SKEL,12,7,{NULL},S_SKEL_DIE4,0,0},	// S_SKEL_DIE2
     {SPR_SKEL,14,7,{A_Fall},S_SKEL_DIE5,0,0},	// S_SKEL_DIE4
     {SPR_SKEL,15,7,{NULL},S_SKEL_DIE6,0,0},	// S_SKEL_DIE5
     {SPR_SKEL,16,-1,{NULL},S_NULL,0,0},	// S_SKEL_DIE6
@@ -521,8 +501,7 @@ state_t	states[NUMSTATES] = {
     {SPR_FATT,6,5,{A_FaceTarget},S_FATT_RUN1,0,0},	// S_FATT_ATK10
     {SPR_FATT,9,3,{NULL},S_FATT_PAIN2,0,0},	// S_FATT_PAIN
     {SPR_FATT,9,3,{A_Pain},S_FATT_RUN1,0,0},	// S_FATT_PAIN2
-    {SPR_FATT,10,6,{NULL},S_FATT_DIE2,0,0},	// S_FATT_DIE1
-    {SPR_FATT,11,6,{A_Scream},S_FATT_DIE3,0,0},	// S_FATT_DIE2
+    {SPR_FATT,10,6,{NULL},S_FATT_DIE3,0,0},	// S_FATT_DIE1
     {SPR_FATT,12,6,{A_Fall},S_FATT_DIE4,0,0},	// S_FATT_DIE3
     {SPR_FATT,13,6,{NULL},S_FATT_DIE5,0,0},	// S_FATT_DIE4
     {SPR_FATT,14,6,{NULL},S_FATT_DIE6,0,0},	// S_FATT_DIE5
@@ -555,15 +534,13 @@ state_t	states[NUMSTATES] = {
     {SPR_CPOS,5,1,{A_CPosRefire},S_CPOS_ATK2,0,0},	// S_CPOS_ATK4
     {SPR_CPOS,6,3,{NULL},S_CPOS_PAIN2,0,0},	// S_CPOS_PAIN
     {SPR_CPOS,6,3,{A_Pain},S_CPOS_RUN1,0,0},	// S_CPOS_PAIN2
-    {SPR_CPOS,7,5,{NULL},S_CPOS_DIE2,0,0},	// S_CPOS_DIE1
-    {SPR_CPOS,8,5,{A_Scream},S_CPOS_DIE3,0,0},	// S_CPOS_DIE2
+    {SPR_CPOS,7,5,{NULL},S_CPOS_DIE3,0,0},	// S_CPOS_DIE1
     {SPR_CPOS,9,5,{A_Fall},S_CPOS_DIE4,0,0},	// S_CPOS_DIE3
     {SPR_CPOS,10,5,{NULL},S_CPOS_DIE5,0,0},	// S_CPOS_DIE4
     {SPR_CPOS,11,5,{NULL},S_CPOS_DIE6,0,0},	// S_CPOS_DIE5
     {SPR_CPOS,12,5,{NULL},S_CPOS_DIE7,0,0},	// S_CPOS_DIE6
     {SPR_CPOS,13,-1,{NULL},S_NULL,0,0},	// S_CPOS_DIE7
-    {SPR_CPOS,14,5,{NULL},S_CPOS_XDIE2,0,0},	// S_CPOS_XDIE1
-    {SPR_CPOS,15,5,{A_XScream},S_CPOS_XDIE3,0,0},	// S_CPOS_XDIE2
+    {SPR_CPOS,14,5,{NULL},S_CPOS_XDIE3,0,0},	// S_CPOS_XDIE1
     {SPR_CPOS,16,5,{A_Fall},S_CPOS_XDIE4,0,0},	// S_CPOS_XDIE3
     {SPR_CPOS,17,5,{NULL},S_CPOS_XDIE5,0,0},	// S_CPOS_XDIE4
     {SPR_CPOS,18,5,{NULL},S_CPOS_XDIE6,0,0},	// S_CPOS_XDIE5
@@ -590,13 +567,11 @@ state_t	states[NUMSTATES] = {
     {SPR_TROO,6,6,{A_TroopAttack},S_TROO_RUN1,0,0},	// S_TROO_ATK3
     {SPR_TROO,7,2,{NULL},S_TROO_PAIN2,0,0},	// S_TROO_PAIN
     {SPR_TROO,7,2,{A_Pain},S_TROO_RUN1,0,0},	// S_TROO_PAIN2
-    {SPR_TROO,8,8,{NULL},S_TROO_DIE2,0,0},	// S_TROO_DIE1
-    {SPR_TROO,9,8,{A_Scream},S_TROO_DIE3,0,0},	// S_TROO_DIE2
+    {SPR_TROO,8,8,{NULL},S_TROO_DIE3,0,0},	// S_TROO_DIE1
     {SPR_TROO,10,6,{NULL},S_TROO_DIE4,0,0},	// S_TROO_DIE3
     {SPR_TROO,11,6,{A_Fall},S_TROO_DIE5,0,0},	// S_TROO_DIE4
     {SPR_TROO,12,-1,{NULL},S_NULL,0,0},	// S_TROO_DIE5
-    {SPR_TROO,13,5,{NULL},S_TROO_XDIE2,0,0},	// S_TROO_XDIE1
-    {SPR_TROO,14,5,{A_XScream},S_TROO_XDIE3,0,0},	// S_TROO_XDIE2
+    {SPR_TROO,13,5,{NULL},S_TROO_XDIE3,0,0},	// S_TROO_XDIE1
     {SPR_TROO,15,5,{NULL},S_TROO_XDIE4,0,0},	// S_TROO_XDIE3
     {SPR_TROO,16,5,{A_Fall},S_TROO_XDIE5,0,0},	// S_TROO_XDIE4
     {SPR_TROO,17,5,{NULL},S_TROO_XDIE6,0,0},	// S_TROO_XDIE5
@@ -623,8 +598,7 @@ state_t	states[NUMSTATES] = {
     {SPR_SARG,6,8,{A_SargAttack},S_SARG_RUN1,0,0},	// S_SARG_ATK3
     {SPR_SARG,7,2,{NULL},S_SARG_PAIN2,0,0},	// S_SARG_PAIN
     {SPR_SARG,7,2,{A_Pain},S_SARG_RUN1,0,0},	// S_SARG_PAIN2
-    {SPR_SARG,8,8,{NULL},S_SARG_DIE2,0,0},	// S_SARG_DIE1
-    {SPR_SARG,9,8,{A_Scream},S_SARG_DIE3,0,0},	// S_SARG_DIE2
+    {SPR_SARG,8,8,{NULL},S_SARG_DIE3,0,0},	// S_SARG_DIE1
     {SPR_SARG,10,4,{NULL},S_SARG_DIE4,0,0},	// S_SARG_DIE3
     {SPR_SARG,11,4,{A_Fall},S_SARG_DIE5,0,0},	// S_SARG_DIE4
     {SPR_SARG,12,4,{NULL},S_SARG_DIE6,0,0},	// S_SARG_DIE5
@@ -643,8 +617,7 @@ state_t	states[NUMSTATES] = {
     {SPR_HEAD,4,3,{NULL},S_HEAD_PAIN2,0,0},	// S_HEAD_PAIN
     {SPR_HEAD,4,3,{A_Pain},S_HEAD_PAIN3,0,0},	// S_HEAD_PAIN2
     {SPR_HEAD,5,6,{NULL},S_HEAD_RUN1,0,0},	// S_HEAD_PAIN3
-    {SPR_HEAD,6,8,{NULL},S_HEAD_DIE2,0,0},	// S_HEAD_DIE1
-    {SPR_HEAD,7,8,{A_Scream},S_HEAD_DIE3,0,0},	// S_HEAD_DIE2
+    {SPR_HEAD,6,8,{NULL},S_HEAD_DIE3,0,0},	// S_HEAD_DIE1
     {SPR_HEAD,8,8,{NULL},S_HEAD_DIE4,0,0},	// S_HEAD_DIE3
     {SPR_HEAD,9,8,{NULL},S_HEAD_DIE5,0,0},	// S_HEAD_DIE4
     {SPR_HEAD,10,8,{A_Fall},S_HEAD_DIE6,0,0},	// S_HEAD_DIE5
@@ -675,8 +648,7 @@ state_t	states[NUMSTATES] = {
     {SPR_BOSS,6,8,{A_BruisAttack},S_BOSS_RUN1,0,0},	// S_BOSS_ATK3
     {SPR_BOSS,7,2,{NULL},S_BOSS_PAIN2,0,0},	// S_BOSS_PAIN
     {SPR_BOSS,7,2,{A_Pain},S_BOSS_RUN1,0,0},	// S_BOSS_PAIN2
-    {SPR_BOSS,8,8,{NULL},S_BOSS_DIE2,0,0},	// S_BOSS_DIE1
-    {SPR_BOSS,9,8,{A_Scream},S_BOSS_DIE3,0,0},	// S_BOSS_DIE2
+    {SPR_BOSS,8,8,{NULL},S_BOSS_DIE3,0,0},	// S_BOSS_DIE1
     {SPR_BOSS,10,8,{NULL},S_BOSS_DIE4,0,0},	// S_BOSS_DIE3
     {SPR_BOSS,11,8,{A_Fall},S_BOSS_DIE5,0,0},	// S_BOSS_DIE4
     {SPR_BOSS,12,8,{NULL},S_BOSS_DIE6,0,0},	// S_BOSS_DIE5
@@ -704,8 +676,7 @@ state_t	states[NUMSTATES] = {
     {SPR_BOS2,6,8,{A_BruisAttack},S_BOS2_RUN1,0,0},	// S_BOS2_ATK3
     {SPR_BOS2,7,2,{NULL},S_BOS2_PAIN2,0,0},	// S_BOS2_PAIN
     {SPR_BOS2,7,2,{A_Pain},S_BOS2_RUN1,0,0},	// S_BOS2_PAIN2
-    {SPR_BOS2,8,8,{NULL},S_BOS2_DIE2,0,0},	// S_BOS2_DIE1
-    {SPR_BOS2,9,8,{A_Scream},S_BOS2_DIE3,0,0},	// S_BOS2_DIE2
+    {SPR_BOS2,8,8,{NULL},S_BOS2_DIE3,0,0},	// S_BOS2_DIE1
     {SPR_BOS2,10,8,{NULL},S_BOS2_DIE4,0,0},	// S_BOS2_DIE3
     {SPR_BOS2,11,8,{A_Fall},S_BOS2_DIE5,0,0},	// S_BOS2_DIE4
     {SPR_BOS2,12,8,{NULL},S_BOS2_DIE6,0,0},	// S_BOS2_DIE5
@@ -728,8 +699,7 @@ state_t	states[NUMSTATES] = {
     {SPR_SKUL,32771,4,{NULL},S_SKULL_ATK3,0,0},	// S_SKULL_ATK4
     {SPR_SKUL,32772,3,{NULL},S_SKULL_PAIN2,0,0},	// S_SKULL_PAIN
     {SPR_SKUL,32772,3,{A_Pain},S_SKULL_RUN1,0,0},	// S_SKULL_PAIN2
-    {SPR_SKUL,32773,6,{NULL},S_SKULL_DIE2,0,0},	// S_SKULL_DIE1
-    {SPR_SKUL,32774,6,{A_Scream},S_SKULL_DIE3,0,0},	// S_SKULL_DIE2
+    {SPR_SKUL,32773,6,{NULL},S_SKULL_DIE3,0,0},	// S_SKULL_DIE1
     {SPR_SKUL,32775,6,{NULL},S_SKULL_DIE4,0,0},	// S_SKULL_DIE3
     {SPR_SKUL,32776,6,{A_Fall},S_SKULL_DIE5,0,0},	// S_SKULL_DIE4
     {SPR_SKUL,9,6,{NULL},S_SKULL_DIE6,0,0},	// S_SKULL_DIE5
@@ -754,7 +724,6 @@ state_t	states[NUMSTATES] = {
     {SPR_SPID,32775,1,{A_SpidRefire},S_SPID_ATK2,0,0},	// S_SPID_ATK4
     {SPR_SPID,8,3,{NULL},S_SPID_PAIN2,0,0},	// S_SPID_PAIN
     {SPR_SPID,8,3,{A_Pain},S_SPID_RUN1,0,0},	// S_SPID_PAIN2
-    {SPR_SPID,9,20,{A_Scream},S_SPID_DIE2,0,0},	// S_SPID_DIE1
     {SPR_SPID,10,10,{A_Fall},S_SPID_DIE3,0,0},	// S_SPID_DIE2
     {SPR_SPID,11,10,{NULL},S_SPID_DIE4,0,0},	// S_SPID_DIE3
     {SPR_SPID,12,10,{NULL},S_SPID_DIE5,0,0},	// S_SPID_DIE4
@@ -786,7 +755,6 @@ state_t	states[NUMSTATES] = {
     {SPR_BSPI,32775,1,{A_SpidRefire},S_BSPI_ATK2,0,0},	// S_BSPI_ATK4
     {SPR_BSPI,8,3,{NULL},S_BSPI_PAIN2,0,0},	// S_BSPI_PAIN
     {SPR_BSPI,8,3,{A_Pain},S_BSPI_RUN1,0,0},	// S_BSPI_PAIN2
-    {SPR_BSPI,9,20,{A_Scream},S_BSPI_DIE2,0,0},	// S_BSPI_DIE1
     {SPR_BSPI,10,7,{A_Fall},S_BSPI_DIE3,0,0},	// S_BSPI_DIE2
     {SPR_BSPI,11,7,{NULL},S_BSPI_DIE4,0,0},	// S_BSPI_DIE3
     {SPR_BSPI,12,7,{NULL},S_BSPI_DIE5,0,0},	// S_BSPI_DIE4
@@ -824,8 +792,7 @@ state_t	states[NUMSTATES] = {
     {SPR_CYBR,4,12,{A_FaceTarget},S_CYBER_ATK6,0,0},	// S_CYBER_ATK5
     {SPR_CYBR,5,12,{A_CyberAttack},S_CYBER_RUN1,0,0},	// S_CYBER_ATK6
     {SPR_CYBR,6,10,{A_Pain},S_CYBER_RUN1,0,0},	// S_CYBER_PAIN
-    {SPR_CYBR,7,10,{NULL},S_CYBER_DIE2,0,0},	// S_CYBER_DIE1
-    {SPR_CYBR,8,10,{A_Scream},S_CYBER_DIE3,0,0},	// S_CYBER_DIE2
+    {SPR_CYBR,7,10,{NULL},S_CYBER_DIE3,0,0},	// S_CYBER_DIE1
     {SPR_CYBR,9,10,{NULL},S_CYBER_DIE4,0,0},	// S_CYBER_DIE3
     {SPR_CYBR,10,10,{NULL},S_CYBER_DIE5,0,0},	// S_CYBER_DIE4
     {SPR_CYBR,11,10,{NULL},S_CYBER_DIE6,0,0},	// S_CYBER_DIE5
@@ -847,8 +814,7 @@ state_t	states[NUMSTATES] = {
     {SPR_PAIN,32773,0,{A_PainAttack},S_PAIN_RUN1,0,0},	// S_PAIN_ATK4
     {SPR_PAIN,6,6,{NULL},S_PAIN_PAIN2,0,0},	// S_PAIN_PAIN
     {SPR_PAIN,6,6,{A_Pain},S_PAIN_RUN1,0,0},	// S_PAIN_PAIN2
-    {SPR_PAIN,32775,8,{NULL},S_PAIN_DIE2,0,0},	// S_PAIN_DIE1
-    {SPR_PAIN,32776,8,{A_Scream},S_PAIN_DIE3,0,0},	// S_PAIN_DIE2
+    {SPR_PAIN,32775,8,{NULL},S_PAIN_DIE3,0,0},	// S_PAIN_DIE1
     {SPR_PAIN,32777,8,{NULL},S_PAIN_DIE4,0,0},	// S_PAIN_DIE3
     {SPR_PAIN,32778,8,{NULL},S_PAIN_DIE5,0,0},	// S_PAIN_DIE4
     {SPR_PAIN,32779,8,{A_PainDie},S_PAIN_DIE6,0,0},	// S_PAIN_DIE5
@@ -877,13 +843,11 @@ state_t	states[NUMSTATES] = {
     {SPR_SSWV,5,1,{A_CPosRefire},S_SSWV_ATK2,0,0},	// S_SSWV_ATK6
     {SPR_SSWV,7,3,{NULL},S_SSWV_PAIN2,0,0},	// S_SSWV_PAIN
     {SPR_SSWV,7,3,{A_Pain},S_SSWV_RUN1,0,0},	// S_SSWV_PAIN2
-    {SPR_SSWV,8,5,{NULL},S_SSWV_DIE2,0,0},	// S_SSWV_DIE1
-    {SPR_SSWV,9,5,{A_Scream},S_SSWV_DIE3,0,0},	// S_SSWV_DIE2
+    {SPR_SSWV,8,5,{NULL},S_SSWV_DIE3,0,0},	// S_SSWV_DIE1
     {SPR_SSWV,10,5,{A_Fall},S_SSWV_DIE4,0,0},	// S_SSWV_DIE3
     {SPR_SSWV,11,5,{NULL},S_SSWV_DIE5,0,0},	// S_SSWV_DIE4
     {SPR_SSWV,12,-1,{NULL},S_NULL,0,0},	// S_SSWV_DIE5
-    {SPR_SSWV,13,5,{NULL},S_SSWV_XDIE2,0,0},	// S_SSWV_XDIE1
-    {SPR_SSWV,14,5,{A_XScream},S_SSWV_XDIE3,0,0},	// S_SSWV_XDIE2
+    {SPR_SSWV,13,5,{NULL},S_SSWV_XDIE3,0,0},	// S_SSWV_XDIE1
     {SPR_SSWV,15,5,{A_Fall},S_SSWV_XDIE4,0,0},	// S_SSWV_XDIE3
     {SPR_SSWV,16,5,{NULL},S_SSWV_XDIE5,0,0},	// S_SSWV_XDIE4
     {SPR_SSWV,17,5,{NULL},S_SSWV_XDIE6,0,0},	// S_SSWV_XDIE5
@@ -898,8 +862,7 @@ state_t	states[NUMSTATES] = {
     {SPR_SSWV,8,5,{NULL},S_SSWV_RUN1,0,0},	// S_SSWV_RAISE5
     {SPR_KEEN,0,-1,{NULL},S_KEENSTND,0,0},	// S_KEENSTND
     {SPR_KEEN,0,6,{NULL},S_COMMKEEN2,0,0},	// S_COMMKEEN
-    {SPR_KEEN,1,6,{NULL},S_COMMKEEN3,0,0},	// S_COMMKEEN2
-    {SPR_KEEN,2,6,{A_Scream},S_COMMKEEN4,0,0},	// S_COMMKEEN3
+    {SPR_KEEN,1,6,{NULL},S_COMMKEEN4,0,0},	// S_COMMKEEN2
     {SPR_KEEN,3,6,{NULL},S_COMMKEEN5,0,0},	// S_COMMKEEN4
     {SPR_KEEN,4,6,{NULL},S_COMMKEEN6,0,0},	// S_COMMKEEN5
     {SPR_KEEN,5,6,{NULL},S_COMMKEEN7,0,0},	// S_COMMKEEN6
@@ -912,7 +875,6 @@ state_t	states[NUMSTATES] = {
     {SPR_KEEN,12,4,{NULL},S_KEENPAIN2,0,0},	// S_KEENPAIN
     {SPR_KEEN,12,8,{A_Pain},S_KEENSTND,0,0},	// S_KEENPAIN2
     {SPR_BBRN,0,-1,{NULL},S_NULL,0,0},		// S_BRAIN
-    {SPR_BBRN,1,36,{A_BrainPain},S_BRAIN,0,0},	// S_BRAIN_PAIN
     {SPR_BBRN,0,100,{A_BrainScream},S_BRAIN_DIE2,0,0},	// S_BRAIN_DIE1
     {SPR_BBRN,0,10,{NULL},S_BRAIN_DIE3,0,0},	// S_BRAIN_DIE2
     {SPR_BBRN,0,10,{NULL},S_BRAIN_DIE4,0,0},	// S_BRAIN_DIE3
@@ -941,8 +903,7 @@ state_t	states[NUMSTATES] = {
     {SPR_ARM2,32769,6,{NULL},S_ARM2,0,0},	// S_ARM2A
     {SPR_BAR1,0,6,{NULL},S_BAR2,0,0},	// S_BAR1
     {SPR_BAR1,1,6,{NULL},S_BAR1,0,0},	// S_BAR2
-    {SPR_BEXP,32768,5,{NULL},S_BEXP2,0,0},	// S_BEXP
-    {SPR_BEXP,32769,5,{A_Scream},S_BEXP3,0,0},	// S_BEXP2
+    {SPR_BEXP,32768,5,{NULL},S_BEXP3,0,0},	// S_BEXP
     {SPR_BEXP,32770,5,{NULL},S_BEXP4,0,0},	// S_BEXP3
     {SPR_BEXP,32771,10,{A_Explode},S_BEXP5,0,0},	// S_BEXP4
     {SPR_BEXP,32772,10,{NULL},S_NULL,0,0},	// S_BEXP5
@@ -1110,23 +1071,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_PLAY,		// spawnstate
 	100,		// spawnhealth
 	S_PLAY_RUN1,		// seestate
-	sfx_None,		// seesound
 	0,		// reactiontime
-	sfx_None,		// attacksound
 	S_PLAY_PAIN,		// painstate
 	255,		// painchance
-	sfx_plpain,		// painsound
 	S_NULL,		// meleestate
 	S_PLAY_ATK1,		// missilestate
 	S_PLAY_DIE1,		// deathstate
 	S_PLAY_XDIE1,		// xdeathstate
-	sfx_pldeth,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	56*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_DROPOFF|MF_PICKUP|MF_NOTDMATCH,		// flags
 	S_NULL		// raisestate
     },
@@ -1136,23 +1092,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_POSS_STND,		// spawnstate
 	20,		// spawnhealth
 	S_POSS_RUN1,		// seestate
-	sfx_posit1,		// seesound
 	8,		// reactiontime
-	sfx_pistol,		// attacksound
 	S_POSS_PAIN,		// painstate
 	200,		// painchance
-	sfx_popain,		// painsound
 	0,		// meleestate
 	S_POSS_ATK1,		// missilestate
 	S_POSS_DIE1,		// deathstate
 	S_POSS_XDIE1,		// xdeathstate
-	sfx_podth1,		// deathsound
 	8,		// speed
 	20*FRACUNIT,		// radius
 	56*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_posact,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_COUNTKILL,		// flags
 	S_POSS_RAISE1		// raisestate
     },
@@ -1162,23 +1113,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SPOS_STND,		// spawnstate
 	30,		// spawnhealth
 	S_SPOS_RUN1,		// seestate
-	sfx_posit2,		// seesound
 	8,		// reactiontime
-	0,		// attacksound
 	S_SPOS_PAIN,		// painstate
 	170,		// painchance
-	sfx_popain,		// painsound
 	0,		// meleestate
 	S_SPOS_ATK1,		// missilestate
 	S_SPOS_DIE1,		// deathstate
 	S_SPOS_XDIE1,		// xdeathstate
-	sfx_podth2,		// deathsound
 	8,		// speed
 	20*FRACUNIT,		// radius
 	56*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_posact,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_COUNTKILL,		// flags
 	S_SPOS_RAISE1		// raisestate
     },
@@ -1188,23 +1134,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_VILE_STND,		// spawnstate
 	700,		// spawnhealth
 	S_VILE_RUN1,		// seestate
-	sfx_vilsit,		// seesound
 	8,		// reactiontime
-	0,		// attacksound
 	S_VILE_PAIN,		// painstate
 	10,		// painchance
-	sfx_vipain,		// painsound
 	0,		// meleestate
-	S_VILE_ATK1,		// missilestate
+	S_VILE_ATK2,		// missilestate
 	S_VILE_DIE1,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_vildth,		// deathsound
 	15,		// speed
 	20*FRACUNIT,		// radius
 	56*FRACUNIT,		// height
 	500,		// mass
 	0,		// damage
-	sfx_vilact,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_COUNTKILL,		// flags
 	S_NULL		// raisestate
     },
@@ -1214,23 +1155,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_FIRE1,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -1240,23 +1176,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SKEL_STND,		// spawnstate
 	300,		// spawnhealth
 	S_SKEL_RUN1,		// seestate
-	sfx_skesit,		// seesound
 	8,		// reactiontime
-	0,		// attacksound
 	S_SKEL_PAIN,		// painstate
 	100,		// painchance
-	sfx_popain,		// painsound
 	S_SKEL_FIST1,		// meleestate
 	S_SKEL_MISS1,		// missilestate
 	S_SKEL_DIE1,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_skedth,		// deathsound
 	10,		// speed
 	20*FRACUNIT,		// radius
 	56*FRACUNIT,		// height
 	500,		// mass
 	0,		// damage
-	sfx_skeact,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_COUNTKILL,		// flags
 	S_SKEL_RAISE1		// raisestate
     },
@@ -1266,23 +1197,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_TRACER,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_skeatk,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_TRACEEXP1,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_barexp,		// deathsound
 	10*FRACUNIT,		// speed
 	11*FRACUNIT,		// radius
 	8*FRACUNIT,		// height
 	100,		// mass
 	10,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_MISSILE|MF_DROPOFF|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -1292,23 +1218,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SMOKE1,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -1318,23 +1239,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_FATT_STND,		// spawnstate
 	600,		// spawnhealth
 	S_FATT_RUN1,		// seestate
-	sfx_mansit,		// seesound
 	8,		// reactiontime
-	0,		// attacksound
 	S_FATT_PAIN,		// painstate
 	80,		// painchance
-	sfx_mnpain,		// painsound
 	0,		// meleestate
 	S_FATT_ATK1,		// missilestate
 	S_FATT_DIE1,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_mandth,		// deathsound
 	8,		// speed
 	48*FRACUNIT,		// radius
 	64*FRACUNIT,		// height
 	1000,		// mass
 	0,		// damage
-	sfx_posact,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_COUNTKILL,		// flags
 	S_FATT_RAISE1		// raisestate
     },
@@ -1344,23 +1260,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_FATSHOT1,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_firsht,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_FATSHOTX1,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_firxpl,		// deathsound
 	20*FRACUNIT,		// speed
 	6*FRACUNIT,		// radius
 	8*FRACUNIT,		// height
 	100,		// mass
 	8,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_MISSILE|MF_DROPOFF|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -1370,23 +1281,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_CPOS_STND,		// spawnstate
 	70,		// spawnhealth
 	S_CPOS_RUN1,		// seestate
-	sfx_posit2,		// seesound
 	8,		// reactiontime
-	0,		// attacksound
 	S_CPOS_PAIN,		// painstate
 	170,		// painchance
-	sfx_popain,		// painsound
 	0,		// meleestate
 	S_CPOS_ATK1,		// missilestate
 	S_CPOS_DIE1,		// deathstate
 	S_CPOS_XDIE1,		// xdeathstate
-	sfx_podth2,		// deathsound
 	8,		// speed
 	20*FRACUNIT,		// radius
 	56*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_posact,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_COUNTKILL,		// flags
 	S_CPOS_RAISE1		// raisestate
     },
@@ -1396,23 +1302,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_TROO_STND,		// spawnstate
 	60,		// spawnhealth
 	S_TROO_RUN1,		// seestate
-	sfx_bgsit1,		// seesound
 	8,		// reactiontime
-	0,		// attacksound
 	S_TROO_PAIN,		// painstate
 	200,		// painchance
-	sfx_popain,		// painsound
 	S_TROO_ATK1,		// meleestate
 	S_TROO_ATK1,		// missilestate
 	S_TROO_DIE1,		// deathstate
 	S_TROO_XDIE1,		// xdeathstate
-	sfx_bgdth1,		// deathsound
 	8,		// speed
 	20*FRACUNIT,		// radius
 	56*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_bgact,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_COUNTKILL,		// flags
 	S_TROO_RAISE1		// raisestate
     },
@@ -1422,23 +1323,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SARG_STND,		// spawnstate
 	150,		// spawnhealth
 	S_SARG_RUN1,		// seestate
-	sfx_sgtsit,		// seesound
 	8,		// reactiontime
-	sfx_sgtatk,		// attacksound
 	S_SARG_PAIN,		// painstate
 	180,		// painchance
-	sfx_dmpain,		// painsound
 	S_SARG_ATK1,		// meleestate
 	0,		// missilestate
 	S_SARG_DIE1,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_sgtdth,		// deathsound
 	10,		// speed
 	30*FRACUNIT,		// radius
 	56*FRACUNIT,		// height
 	400,		// mass
 	0,		// damage
-	sfx_dmact,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_COUNTKILL,		// flags
 	S_SARG_RAISE1		// raisestate
     },
@@ -1448,23 +1344,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SARG_STND,		// spawnstate
 	150,		// spawnhealth
 	S_SARG_RUN1,		// seestate
-	sfx_sgtsit,		// seesound
 	8,		// reactiontime
-	sfx_sgtatk,		// attacksound
 	S_SARG_PAIN,		// painstate
 	180,		// painchance
-	sfx_dmpain,		// painsound
 	S_SARG_ATK1,		// meleestate
 	0,		// missilestate
 	S_SARG_DIE1,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_sgtdth,		// deathsound
 	10,		// speed
 	30*FRACUNIT,		// radius
 	56*FRACUNIT,		// height
 	400,		// mass
 	0,		// damage
-	sfx_dmact,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_SHADOW|MF_COUNTKILL,		// flags
 	S_SARG_RAISE1		// raisestate
     },
@@ -1474,23 +1365,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_HEAD_STND,		// spawnstate
 	400,		// spawnhealth
 	S_HEAD_RUN1,		// seestate
-	sfx_cacsit,		// seesound
 	8,		// reactiontime
-	0,		// attacksound
 	S_HEAD_PAIN,		// painstate
 	128,		// painchance
-	sfx_dmpain,		// painsound
 	0,		// meleestate
 	S_HEAD_ATK1,		// missilestate
 	S_HEAD_DIE1,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_cacdth,		// deathsound
 	8,		// speed
 	31*FRACUNIT,		// radius
 	56*FRACUNIT,		// height
 	400,		// mass
 	0,		// damage
-	sfx_dmact,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_FLOAT|MF_NOGRAVITY|MF_COUNTKILL,		// flags
 	S_HEAD_RAISE1		// raisestate
     },
@@ -1500,23 +1386,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BOSS_STND,		// spawnstate
 	1000,		// spawnhealth
 	S_BOSS_RUN1,		// seestate
-	sfx_brssit,		// seesound
 	8,		// reactiontime
-	0,		// attacksound
 	S_BOSS_PAIN,		// painstate
 	50,		// painchance
-	sfx_dmpain,		// painsound
 	S_BOSS_ATK1,		// meleestate
 	S_BOSS_ATK1,		// missilestate
 	S_BOSS_DIE1,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_brsdth,		// deathsound
 	8,		// speed
 	24*FRACUNIT,		// radius
 	64*FRACUNIT,		// height
 	1000,		// mass
 	0,		// damage
-	sfx_dmact,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_COUNTKILL,		// flags
 	S_BOSS_RAISE1		// raisestate
     },
@@ -1526,23 +1407,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BRBALL1,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_firsht,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_BRBALLX1,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_firxpl,		// deathsound
 	15*FRACUNIT,		// speed
 	6*FRACUNIT,		// radius
 	8*FRACUNIT,		// height
 	100,		// mass
 	8,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_MISSILE|MF_DROPOFF|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -1552,23 +1428,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BOS2_STND,		// spawnstate
 	500,		// spawnhealth
 	S_BOS2_RUN1,		// seestate
-	sfx_kntsit,		// seesound
 	8,		// reactiontime
-	0,		// attacksound
 	S_BOS2_PAIN,		// painstate
 	50,		// painchance
-	sfx_dmpain,		// painsound
 	S_BOS2_ATK1,		// meleestate
 	S_BOS2_ATK1,		// missilestate
 	S_BOS2_DIE1,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_kntdth,		// deathsound
 	8,		// speed
 	24*FRACUNIT,		// radius
 	64*FRACUNIT,		// height
 	1000,		// mass
 	0,		// damage
-	sfx_dmact,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_COUNTKILL,		// flags
 	S_BOS2_RAISE1		// raisestate
     },
@@ -1578,23 +1449,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SKULL_STND,		// spawnstate
 	100,		// spawnhealth
 	S_SKULL_RUN1,		// seestate
-	0,		// seesound
 	8,		// reactiontime
-	sfx_sklatk,		// attacksound
 	S_SKULL_PAIN,		// painstate
 	256,		// painchance
-	sfx_dmpain,		// painsound
 	0,		// meleestate
 	S_SKULL_ATK1,		// missilestate
 	S_SKULL_DIE1,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_firxpl,		// deathsound
 	8,		// speed
 	16*FRACUNIT,		// radius
 	56*FRACUNIT,		// height
 	50,		// mass
 	3,		// damage
-	sfx_dmact,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_FLOAT|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -1604,23 +1470,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SPID_STND,		// spawnstate
 	3000,		// spawnhealth
 	S_SPID_RUN1,		// seestate
-	sfx_spisit,		// seesound
 	8,		// reactiontime
-	sfx_shotgn,		// attacksound
 	S_SPID_PAIN,		// painstate
 	40,		// painchance
-	sfx_dmpain,		// painsound
 	0,		// meleestate
 	S_SPID_ATK1,		// missilestate
-	S_SPID_DIE1,		// deathstate
+	S_SPID_DIE2,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_spidth,		// deathsound
 	12,		// speed
 	128*FRACUNIT,		// radius
 	100*FRACUNIT,		// height
 	1000,		// mass
 	0,		// damage
-	sfx_dmact,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_COUNTKILL,		// flags
 	S_NULL		// raisestate
     },
@@ -1630,23 +1491,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BSPI_STND,		// spawnstate
 	500,		// spawnhealth
 	S_BSPI_SIGHT,		// seestate
-	sfx_bspsit,		// seesound
 	8,		// reactiontime
-	0,		// attacksound
 	S_BSPI_PAIN,		// painstate
 	128,		// painchance
-	sfx_dmpain,		// painsound
 	0,		// meleestate
 	S_BSPI_ATK1,		// missilestate
-	S_BSPI_DIE1,		// deathstate
+	S_BSPI_DIE2,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_bspdth,		// deathsound
 	12,		// speed
 	64*FRACUNIT,		// radius
 	64*FRACUNIT,		// height
 	600,		// mass
 	0,		// damage
-	sfx_bspact,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_COUNTKILL,		// flags
 	S_BSPI_RAISE1		// raisestate
     },
@@ -1656,23 +1512,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_CYBER_STND,		// spawnstate
 	4000,		// spawnhealth
 	S_CYBER_RUN1,		// seestate
-	sfx_cybsit,		// seesound
 	8,		// reactiontime
-	0,		// attacksound
 	S_CYBER_PAIN,		// painstate
 	20,		// painchance
-	sfx_dmpain,		// painsound
 	0,		// meleestate
 	S_CYBER_ATK1,		// missilestate
 	S_CYBER_DIE1,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_cybdth,		// deathsound
 	16,		// speed
 	40*FRACUNIT,		// radius
 	110*FRACUNIT,		// height
 	1000,		// mass
 	0,		// damage
-	sfx_dmact,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_COUNTKILL,		// flags
 	S_NULL		// raisestate
     },
@@ -1682,23 +1533,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_PAIN_STND,		// spawnstate
 	400,		// spawnhealth
 	S_PAIN_RUN1,		// seestate
-	sfx_pesit,		// seesound
 	8,		// reactiontime
-	0,		// attacksound
 	S_PAIN_PAIN,		// painstate
 	128,		// painchance
-	sfx_pepain,		// painsound
 	0,		// meleestate
 	S_PAIN_ATK1,		// missilestate
 	S_PAIN_DIE1,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_pedth,		// deathsound
 	8,		// speed
 	31*FRACUNIT,		// radius
 	56*FRACUNIT,		// height
 	400,		// mass
 	0,		// damage
-	sfx_dmact,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_FLOAT|MF_NOGRAVITY|MF_COUNTKILL,		// flags
 	S_PAIN_RAISE1		// raisestate
     },
@@ -1708,23 +1554,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SSWV_STND,		// spawnstate
 	50,		// spawnhealth
 	S_SSWV_RUN1,		// seestate
-	sfx_sssit,		// seesound
 	8,		// reactiontime
-	0,		// attacksound
 	S_SSWV_PAIN,		// painstate
 	170,		// painchance
-	sfx_popain,		// painsound
 	0,		// meleestate
 	S_SSWV_ATK1,		// missilestate
 	S_SSWV_DIE1,		// deathstate
 	S_SSWV_XDIE1,		// xdeathstate
-	sfx_ssdth,		// deathsound
 	8,		// speed
 	20*FRACUNIT,		// radius
 	56*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_posact,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_COUNTKILL,		// flags
 	S_SSWV_RAISE1		// raisestate
     },
@@ -1734,23 +1575,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_KEENSTND,		// spawnstate
 	100,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_KEENPAIN,		// painstate
 	256,		// painchance
-	sfx_keenpn,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_COMMKEEN,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_keendt,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	72*FRACUNIT,		// height
 	10000000,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID|MF_SPAWNCEILING|MF_NOGRAVITY|MF_SHOOTABLE|MF_COUNTKILL,		// flags
 	S_NULL		// raisestate
     },
@@ -1760,23 +1596,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BRAIN,		// spawnstate
 	250,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
-	S_BRAIN_PAIN,		// painstate
+	S_BRAIN,		// painstate
 	255,		// painchance
-	sfx_bospn,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_BRAIN_DIE1,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_bosdth,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	10000000,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID|MF_SHOOTABLE,		// flags
 	S_NULL		// raisestate
     },
@@ -1786,23 +1617,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BRAINEYE,		// spawnstate
 	1000,		// spawnhealth
 	S_BRAINEYESEE,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	32*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_NOSECTOR,		// flags
 	S_NULL		// raisestate
     },
@@ -1812,23 +1638,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_NULL,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	32*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_NOSECTOR,		// flags
 	S_NULL		// raisestate
     },
@@ -1838,23 +1659,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SPAWN1,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_bospit,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_firxpl,		// deathsound
 	10*FRACUNIT,		// speed
 	6*FRACUNIT,		// radius
 	32*FRACUNIT,		// height
 	100,		// mass
 	3,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_MISSILE|MF_DROPOFF|MF_NOGRAVITY|MF_NOCLIP,		// flags
 	S_NULL		// raisestate
     },
@@ -1864,23 +1680,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SPAWNFIRE1,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -1890,23 +1701,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BAR1,		// spawnstate
 	20,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_BEXP,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_barexp,		// deathsound
 	0,		// speed
 	10*FRACUNIT,		// radius
 	42*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID|MF_SHOOTABLE|MF_NOBLOOD,		// flags
 	S_NULL		// raisestate
     },
@@ -1916,23 +1722,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_TBALL1,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_firsht,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_TBALLX1,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_firxpl,		// deathsound
 	10*FRACUNIT,		// speed
 	6*FRACUNIT,		// radius
 	8*FRACUNIT,		// height
 	100,		// mass
 	3,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_MISSILE|MF_DROPOFF|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -1942,23 +1743,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_RBALL1,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_firsht,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_RBALLX1,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_firxpl,		// deathsound
 	10*FRACUNIT,		// speed
 	6*FRACUNIT,		// radius
 	8*FRACUNIT,		// height
 	100,		// mass
 	5,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_MISSILE|MF_DROPOFF|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -1968,23 +1764,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_ROCKET,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_rlaunc,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_EXPLODE1,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_barexp,		// deathsound
 	20*FRACUNIT,		// speed
 	11*FRACUNIT,		// radius
 	8*FRACUNIT,		// height
 	100,		// mass
 	20,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_MISSILE|MF_DROPOFF|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -1994,23 +1785,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_PLASBALL,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_plasma,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_PLASEXP,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_firxpl,		// deathsound
 	25*FRACUNIT,		// speed
 	13*FRACUNIT,		// radius
 	8*FRACUNIT,		// height
 	100,		// mass
 	5,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_MISSILE|MF_DROPOFF|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -2020,23 +1806,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BFGSHOT,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	0,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_BFGLAND,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_rxplod,		// deathsound
 	25*FRACUNIT,		// speed
 	13*FRACUNIT,		// radius
 	8*FRACUNIT,		// height
 	100,		// mass
 	100,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_MISSILE|MF_DROPOFF|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -2046,23 +1827,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_ARACH_PLAZ,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_plasma,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_ARACH_PLEX,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_firxpl,		// deathsound
 	25*FRACUNIT,		// speed
 	13*FRACUNIT,		// radius
 	8*FRACUNIT,		// height
 	100,		// mass
 	5,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_MISSILE|MF_DROPOFF|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -2072,23 +1848,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_PUFF1,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -2098,23 +1869,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BLOOD1,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP,		// flags
 	S_NULL		// raisestate
     },
@@ -2124,23 +1890,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_TFOG,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -2150,23 +1911,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_IFOG,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -2176,23 +1932,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_NULL,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_NOSECTOR,		// flags
 	S_NULL		// raisestate
     },
@@ -2202,23 +1953,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BFGEXP,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -2228,23 +1974,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_ARM1,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -2254,23 +1995,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_ARM2,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -2280,23 +2016,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BON1,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL|MF_COUNTITEM,		// flags
 	S_NULL		// raisestate
     },
@@ -2306,23 +2037,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BON2,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL|MF_COUNTITEM,		// flags
 	S_NULL		// raisestate
     },
@@ -2332,23 +2058,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BKEY,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL|MF_NOTDMATCH,		// flags
 	S_NULL		// raisestate
     },
@@ -2358,23 +2079,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_RKEY,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL|MF_NOTDMATCH,		// flags
 	S_NULL		// raisestate
     },
@@ -2384,23 +2100,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_YKEY,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL|MF_NOTDMATCH,		// flags
 	S_NULL		// raisestate
     },
@@ -2410,23 +2121,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_YSKULL,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL|MF_NOTDMATCH,		// flags
 	S_NULL		// raisestate
     },
@@ -2436,23 +2142,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_RSKULL,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL|MF_NOTDMATCH,		// flags
 	S_NULL		// raisestate
     },
@@ -2462,23 +2163,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BSKULL,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL|MF_NOTDMATCH,		// flags
 	S_NULL		// raisestate
     },
@@ -2488,23 +2184,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_STIM,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -2514,23 +2205,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_MEDI,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -2540,23 +2226,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SOUL,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL|MF_COUNTITEM,		// flags
 	S_NULL		// raisestate
     },
@@ -2566,23 +2247,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_PINV,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL|MF_COUNTITEM,		// flags
 	S_NULL		// raisestate
     },
@@ -2592,23 +2268,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_PSTR,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL|MF_COUNTITEM,		// flags
 	S_NULL		// raisestate
     },
@@ -2618,23 +2289,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_PINS,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL|MF_COUNTITEM,		// flags
 	S_NULL		// raisestate
     },
@@ -2644,23 +2310,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SUIT,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -2670,23 +2331,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_PMAP,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL|MF_COUNTITEM,		// flags
 	S_NULL		// raisestate
     },
@@ -2696,23 +2352,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_PVIS,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL|MF_COUNTITEM,		// flags
 	S_NULL		// raisestate
     },
@@ -2722,23 +2373,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_MEGA,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL|MF_COUNTITEM,		// flags
 	S_NULL		// raisestate
     },
@@ -2748,23 +2394,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_CLIP,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -2774,23 +2415,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_AMMO,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -2800,23 +2436,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_ROCK,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -2826,23 +2457,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BROK,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -2852,23 +2478,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_CELL,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -2878,23 +2499,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_CELP,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -2904,23 +2520,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SHEL,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -2930,23 +2541,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SBOX,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -2956,23 +2562,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BPAK,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -2982,23 +2583,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BFUG,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -3008,23 +2604,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_MGUN,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -3034,23 +2625,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_CSAW,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -3060,23 +2646,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_LAUN,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -3086,23 +2667,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_PLAS,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -3112,23 +2688,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SHOT,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -3138,23 +2709,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SHOT2,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPECIAL,		// flags
 	S_NULL		// raisestate
     },
@@ -3164,23 +2730,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_TECHLAMP,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3190,23 +2751,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_TECH2LAMP,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3216,23 +2772,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_COLU,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3242,23 +2793,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_TALLGRNCOL,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3268,23 +2814,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SHRTGRNCOL,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3294,23 +2835,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_TALLREDCOL,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3320,23 +2856,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SHRTREDCOL,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3346,23 +2877,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SKULLCOL,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3372,23 +2898,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_HEARTCOL,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3398,23 +2919,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_EVILEYE,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3424,23 +2940,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_FLOATSKULL,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3450,23 +2961,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_TORCHTREE,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3476,23 +2982,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BLUETORCH,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3502,23 +3003,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_GREENTORCH,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3528,23 +3024,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_REDTORCH,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3554,23 +3045,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BTORCHSHRT,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3580,23 +3066,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_GTORCHSHRT,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3606,23 +3087,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_RTORCHSHRT,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3632,23 +3108,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_STALAGTITE,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3658,23 +3129,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_TECHPILLAR,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3684,23 +3150,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_CANDLESTIK,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	0,		// flags
 	S_NULL		// raisestate
     },
@@ -3710,23 +3171,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_CANDELABRA,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -3736,23 +3192,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BLOODYTWITCH,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	68*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID|MF_SPAWNCEILING|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -3762,23 +3213,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_MEAT2,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	84*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID|MF_SPAWNCEILING|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -3788,23 +3234,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_MEAT3,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	84*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID|MF_SPAWNCEILING|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -3814,23 +3255,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_MEAT4,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	68*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID|MF_SPAWNCEILING|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -3840,23 +3276,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_MEAT5,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	52*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID|MF_SPAWNCEILING|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -3866,23 +3297,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_MEAT2,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	84*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPAWNCEILING|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -3892,23 +3318,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_MEAT4,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	68*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPAWNCEILING|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -3918,23 +3339,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_MEAT3,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	52*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPAWNCEILING|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -3944,23 +3360,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_MEAT5,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	52*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPAWNCEILING|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -3970,23 +3381,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BLOODYTWITCH,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	68*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SPAWNCEILING|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -3996,23 +3402,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_HEAD_DIE6,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	0,		// flags
 	S_NULL		// raisestate
     },
@@ -4022,23 +3423,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_PLAY_DIE7,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	0,		// flags
 	S_NULL		// raisestate
     },
@@ -4048,23 +3444,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_POSS_DIE5,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	0,		// flags
 	S_NULL		// raisestate
     },
@@ -4074,23 +3465,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SARG_DIE6,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	0,		// flags
 	S_NULL		// raisestate
     },
@@ -4100,23 +3486,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SKULL_DIE6,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	0,		// flags
 	S_NULL		// raisestate
     },
@@ -4126,23 +3507,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_TROO_DIE5,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	0,		// flags
 	S_NULL		// raisestate
     },
@@ -4152,23 +3528,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SPOS_DIE5,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	0,		// flags
 	S_NULL		// raisestate
     },
@@ -4178,23 +3549,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_PLAY_XDIE9,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	0,		// flags
 	S_NULL		// raisestate
     },
@@ -4204,23 +3570,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_PLAY_XDIE9,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	0,		// flags
 	S_NULL		// raisestate
     },
@@ -4230,23 +3591,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_HEADSONSTICK,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -4256,23 +3612,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_GIBS,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	0,		// flags
 	S_NULL		// raisestate
     },
@@ -4282,23 +3633,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_HEADONASTICK,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -4308,23 +3654,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_HEADCANDLES,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -4334,23 +3675,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_DEADSTICK,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -4360,23 +3696,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_LIVESTICK,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -4386,23 +3717,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BIGTREE,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	32*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -4412,23 +3738,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BBAR1,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID,		// flags
 	S_NULL		// raisestate
     },
@@ -4438,23 +3759,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_HANGNOGUTS,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	88*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID|MF_SPAWNCEILING|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -4464,23 +3780,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_HANGBNOBRAIN,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	88*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID|MF_SPAWNCEILING|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -4490,23 +3801,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_HANGTLOOKDN,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	64*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID|MF_SPAWNCEILING|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -4516,23 +3822,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_HANGTSKULL,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	64*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID|MF_SPAWNCEILING|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -4542,23 +3843,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_HANGTLOOKUP,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	64*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID|MF_SPAWNCEILING|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -4568,23 +3864,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_HANGTNOBRAIN,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	16*FRACUNIT,		// radius
 	64*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_SOLID|MF_SPAWNCEILING|MF_NOGRAVITY,		// flags
 	S_NULL		// raisestate
     },
@@ -4594,23 +3885,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_COLONGIBS,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP,		// flags
 	S_NULL		// raisestate
     },
@@ -4620,23 +3906,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_SMALLPOOL,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP,		// flags
 	S_NULL		// raisestate
     },
@@ -4646,23 +3927,18 @@ mobjinfo_t mobjinfo[NUMMOBJTYPES] = {
 	S_BRAINSTEM,		// spawnstate
 	1000,		// spawnhealth
 	S_NULL,		// seestate
-	sfx_None,		// seesound
 	8,		// reactiontime
-	sfx_None,		// attacksound
 	S_NULL,		// painstate
 	0,		// painchance
-	sfx_None,		// painsound
 	S_NULL,		// meleestate
 	S_NULL,		// missilestate
 	S_NULL,		// deathstate
 	S_NULL,		// xdeathstate
-	sfx_None,		// deathsound
 	0,		// speed
 	20*FRACUNIT,		// radius
 	16*FRACUNIT,		// height
 	100,		// mass
 	0,		// damage
-	sfx_None,		// activesound
 	MF_NOBLOCKMAP,		// flags
 	S_NULL		// raisestate
     }

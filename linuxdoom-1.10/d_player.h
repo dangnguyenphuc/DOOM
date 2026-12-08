@@ -110,7 +110,6 @@ typedef struct player_s
     boolean		backpack;
     
     // Frags, kills of other players.
-    int			frags;
     weapontype_t	readyweapon;
     
     // Is wp_nochange if not changing.
@@ -178,8 +177,7 @@ typedef struct
     int		skills;
     int		sitems;
     int		ssecret;
-    int		stime; 
-    int		frags[4];
+    int		stime;
     int		score;	// current score on entry, modified on return
   
 } wbplayerstruct_t;
@@ -198,7 +196,6 @@ typedef struct
     int		maxkills;
     int		maxitems;
     int		maxsecret;
-    int		maxfrags;
 
     // the par time
     int		partime;
