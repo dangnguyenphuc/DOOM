@@ -56,11 +56,8 @@ rcsid[] = "$Id: g_game.c,v 1.8 1997/02/03 22:45:09 b1 Exp $";
 
 #include "p_local.h" 
 
-#include "s_sound.h"
-
 // Data.
 #include "dstrings.h"
-#include "sounds.h"
 
 // SKY handling - still the wrong place.
 #include "r_data.h"
@@ -704,11 +701,7 @@ void G_Ticker (void)
 		switch (players[i].cmd.buttons & BT_SPECIALMASK) 
 		{ 
 		  case BTS_PAUSE: 
-		    paused ^= 1; 
-		    if (paused) 
-			S_PauseSound (); 
-		    else 
-			S_ResumeSound (); 
+		    paused ^= 1;
 		    break; 
 					 
 		  case BTS_SAVEGAME: 
@@ -1372,8 +1365,6 @@ G_InitNew
     if (paused) 
     { 
 	paused = false; 
-	S_ResumeSound (); 
-    } 
 	
 
     if (skill > sk_nightmare) 

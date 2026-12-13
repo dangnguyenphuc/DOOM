@@ -177,9 +177,6 @@ linux.c     -  Linux voxware sound/sndserver support code,
 sun.c       -  SUN replacement for irix.c
 
 
-i_sound.h
-i_sound.c   -  DOS DMX music and sound interface 
-
 -------------------------------------------------------------------
 ST         STatus bar
 -------------------------------------------------------------------

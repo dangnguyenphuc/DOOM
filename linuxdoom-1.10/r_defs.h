@@ -117,9 +117,6 @@ typedef	struct
     // mapblock bounding box for height changes
     int		blockbox[4];
 
-    // origin for any sounds played by the sector
-    degenmobj_t	soundorg;
-
     // if == validcount, already checked
     int		validcount;
 
