@@ -109,6 +109,7 @@ boolean         noblit;                 // for comparative timing purposes
 int             starttime;          	// for comparative timing purposes  	 
  
 boolean         viewactive; 
+ticcmd_t        localcmd;               // built from input, consumed by G_Ticker 
  
 boolean         deathmatch;           	// only if started as net death 
 boolean         netgame;                // only true if packets are broadcast 
@@ -132,9 +133,7 @@ boolean         singledemo;            	// quit after playing a demo from cmdlin
  
 boolean         precache = true;        // if true, load all graphics at start 
  
-wbstartstruct_t wminfo;               	// parms for world map / intermission 
- 
-short		consistancy[MAXPLAYERS][BACKUPTICS]; 
+wbstartstruct_t wminfo;               	// parms for world map / intermission
  
 byte*		savebuffer;
  
@@ -213,17 +212,6 @@ void*		statcopy;				// for statistics driver
  
  
  
-int G_CmdChecksum (ticcmd_t* cmd) 
-{ 
-    int		i;
-    int		sum = 0; 
-	 
-    for (i=0 ; i< sizeof(*cmd)/4 - 1 ; i++) 
-	sum += ((int *)cmd)[i]; 
-		 
-    return sum; 
-} 
- 
 
 //
 // G_BuildTiccmd
@@ -245,9 +233,6 @@ void G_BuildTiccmd (ticcmd_t* cmd)
 
     base = I_BaseTiccmd ();		// empty, or external driver
     memcpy (cmd,base,sizeof(*cmd)); 
-	
-    cmd->consistancy = 
-	consistancy[consoleplayer][maketic%BACKUPTICS]; 
 
  
     strafe = gamekeydown[key_strafe] || mousebuttons[mousebstrafe] 
@@ -262,7 +247,7 @@ void G_BuildTiccmd (ticcmd_t* cmd)
 	|| joyxmove > 0  
 	|| gamekeydown[key_right]
 	|| gamekeydown[key_left]) 
-	turnheld += ticdup; 
+	turnheld++; 
     else 
 	turnheld = 0; 
 
@@ -364,7 +349,7 @@ void G_BuildTiccmd (ticcmd_t* cmd)
     } 
     else 
     { 
-	dclicktime += ticdup; 
+	dclicktime++; 
 	if (dclicktime > 20) 
 	{ 
 	    dclicks = 0; 
@@ -391,7 +376,7 @@ void G_BuildTiccmd (ticcmd_t* cmd)
     } 
     else 
     { 
-	dclicktime2 += ticdup; 
+	dclicktime2++; 
 	if (dclicktime2 > 20) 
 	{ 
 	    dclicks2 = 0; 
@@ -648,46 +633,12 @@ void G_Ticker (void)
 	} 
     }
     
-    // get commands, check consistancy,
-    // and build new consistancy check
-    buf = (gametic/ticdup)%BACKUPTICS; 
- 
-    for (i=0 ; i<MAXPLAYERS ; i++)
-    {
-	if (playeringame[i]) 
+    // get the command for this tic
+	if (playeringame) 
 	{ 
-	    cmd = &players[i].cmd; 
+	    cmd = &player.cmd; 
  
-	    memcpy (cmd, &netcmds[i][buf], sizeof(ticcmd_t)); 
- 
-	    if (demoplayback) 
-		G_ReadDemoTiccmd (cmd); 
-	    if (demorecording) 
-		G_WriteDemoTiccmd (cmd);
-	    
-	    // check for turbo cheats
-	    if (cmd->forwardmove > TURBOTHRESHOLD 
-		&& !(gametic&31) && ((gametic>>5)&3) == i )
-	    {
-		static char turbomessage[80];
-		extern char *player_names[4];
-		sprintf (turbomessage, "%s is turbo!",player_names[i]);
-		players[consoleplayer].message = turbomessage;
-	    }
-			
-	    if (netgame && !netdemo && !(gametic%ticdup) ) 
-	    { 
-		if (gametic > BACKUPTICS 
-		    && consistancy[i][buf] != cmd->consistancy) 
-		{ 
-		    I_Error ("consistency failure (%i should be %i)",
-			     cmd->consistancy, consistancy[i][buf]); 
-		} 
-		if (players[i].mo) 
-		    consistancy[i][buf] = players[i].mo->x; 
-		else 
-		    consistancy[i][buf] = rndindex; 
-	    } 
+	    memcpy (cmd, &localcmd, sizeof(ticcmd_t));
 	}
     }
     

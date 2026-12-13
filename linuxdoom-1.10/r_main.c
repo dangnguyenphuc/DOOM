@@ -33,7 +33,6 @@ static const char rcsid[] = "$Id: r_main.c,v 1.5 1997/02/03 22:45:12 b1 Exp $";
 
 
 #include "doomdef.h"
-#include "d_net.h"
 
 #include "m_bbox.h"
 
@@ -49,7 +48,6 @@ static const char rcsid[] = "$Id: r_main.c,v 1.5 1997/02/03 22:45:12 b1 Exp $";
 
 
 
-int			viewangleoffset;
 
 // increment every time a check is made
 int			validcount = 1;		
@@ -876,23 +874,11 @@ void R_RenderPlayerView (player_t* player)
     R_ClearDrawSegs ();
     R_ClearPlanes ();
     R_ClearSprites ();
-    
-    // check for new console commands.
-    NetUpdate ();
 
     // The head node is the last node output.
     R_RenderBSPNode (numnodes-1);
     
-    // Check for new console commands.
-    NetUpdate ();
-    
     R_DrawPlanes ();
     
-    // Check for new console commands.
-    NetUpdate ();
-    
     R_DrawMasked ();
-
-    // Check for new console commands.
-    NetUpdate ();				
 }

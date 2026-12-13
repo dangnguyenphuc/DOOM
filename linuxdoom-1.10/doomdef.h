@@ -294,7 +294,6 @@ typedef enum
 //#include "d_items.h"
 //#include "d_player.h"
 //#include "p_mobj.h"
-//#include "d_net.h"
 
 // PLAY
 //#include "p_tick.h"

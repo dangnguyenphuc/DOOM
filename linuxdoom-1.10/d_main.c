@@ -122,8 +122,6 @@ char		wadfile[1024];		// primary wad file
 char		mapdir[1024];           // directory of development maps
 char		basedefault[1024];      // default file
 
-
-void D_CheckNetGame (void);
 void D_ProcessEvents (void);
 void G_BuildTiccmd (ticcmd_t* cmd);
 void D_DoAdvanceDemo (void);
@@ -310,7 +308,6 @@ void D_Display (void)
 
     // menus go directly to the screen
     M_Drawer ();          // menu is drawn even on top of everything
-    NetUpdate ();         // send out any new accumulation
 
 
     // normal update
@@ -344,10 +341,25 @@ void D_Display (void)
 
 
 //
+// D_RunTic
+// Build the local command from input and advance the game one tic.
+//
+static void D_RunTic (void)
+{
+    I_StartTic ();
+    D_ProcessEvents ();
+    G_BuildTiccmd (&localcmd);
+    if (advancedemo)
+	D_DoAdvanceDemo ();
+    M_Ticker ();
+    G_Ticker ();
+    gametic++;
+}
+
+
+//
 //  D_DoomLoop
 //
-extern  boolean         demorecording;
-
 void D_DoomLoop (void)
 {
     if (demorecording)
@@ -363,6 +375,8 @@ void D_DoomLoop (void)
 	
     I_InitGraphics ();
 
+    lasttic = I_GetTime ();
+
     while (1)
     {
 	// frame syncronous IO operations
@@ -371,19 +385,13 @@ void D_DoomLoop (void)
 	// process one or more tics
 	if (singletics)
 	{
-	    I_StartTic ();
-	    D_ProcessEvents ();
-	    G_BuildTiccmd (&netcmds[consoleplayer][maketic%BACKUPTICS]);
-	    if (advancedemo)
-		D_DoAdvanceDemo ();
-	    M_Ticker ();
-	    G_Ticker ();
-	    gametic++;
-	    maketic++;
-	}
-	else
+	    nowtic = I_GetTime ();
+	} while (nowtic == lasttic);
+
+	while (lasttic < nowtic)
 	{
-	    TryRunTics (); // will run at least one tic
+	    D_RunTic ();
+	    lasttic++;
 	}
 
 	// Update display, next frame, with current state.
@@ -1068,9 +1076,6 @@ void D_DoomMain (void)
 
     printf ("I_Init: Setting up machine state.\n");
     I_Init ();
-
-    printf ("D_CheckNetGame: Checking network game status.\n");
-    D_CheckNetGame ();
 
     printf ("HU_Init: Setting up heads up display.\n");
     HU_Init ();
