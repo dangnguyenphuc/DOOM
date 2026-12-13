@@ -498,61 +498,38 @@ P_LookForPlayers
 ( mobj_t*	actor,
   boolean	allaround )
 {
-    int		c;
-    int		stop;
-    player_t*	player;
-    sector_t*	sector;
     angle_t	an;
     fixed_t	dist;
-		
-    sector = actor->subsector->sector;
-	
-    c = 0;
-    stop = (actor->lastlook-1)&3;
-	
-    for ( ; ; actor->lastlook = (actor->lastlook+1)&3 )
+
+    if (!playeringame)
+	return false;
+
+    if (player.health <= 0)
+	return false;		// dead
+
+    if (!P_CheckSight (actor, player.mo))
+	return false;		// out of sight
+			
+    if (!allaround)
     {
-	if (!playeringame[actor->lastlook])
-	    continue;
-			
-	if (c++ == 2
-	    || actor->lastlook == stop)
-	{
-	    // done looking
-	    return false;	
-	}
+	an = R_PointToAngle2 (actor->x,
+			      actor->y, 
+			      player.mo->x,
+			      player.mo->y)
+	    - actor->angle;
 	
-	player = &players[actor->lastlook];
-
-	if (player->health <= 0)
-	    continue;		// dead
-
-	if (!P_CheckSight (actor, player->mo))
-	    continue;		// out of sight
-			
-	if (!allaround)
+	if (an > ANG90 && an < ANG270)
 	{
-	    an = R_PointToAngle2 (actor->x,
-				  actor->y, 
-				  player->mo->x,
-				  player->mo->y)
-		- actor->angle;
-	    
-	    if (an > ANG90 && an < ANG270)
-	    {
-		dist = P_AproxDistance (player->mo->x - actor->x,
-					player->mo->y - actor->y);
-		// if real close, react anyway
-		if (dist > MELEERANGE)
-		    continue;	// behind back
-	    }
+	    dist = P_AproxDistance (player.mo->x - actor->x,
+				    player.mo->y - actor->y);
+	    // if real close, react anyway
+	    if (dist > MELEERANGE)
+		return false;	// behind back
 	}
-		
-	actor->target = player->mo;
-	return true;
     }
-
-    return false;
+		
+    actor->target = player.mo;
+    return true;
 }
 
 
@@ -717,8 +694,7 @@ void A_Chase (mobj_t*	actor)
     // ?
   nomissile:
     // possibly choose another target
-    if (netgame
-	&& !actor->threshold
+    if (!actor->threshold
 	&& !P_CheckSight (actor, actor->target) )
     {
 	if (P_LookForPlayers(actor,true))
@@ -1495,7 +1471,6 @@ void A_BossDeath (mobj_t* mo)
     thinker_t*	th;
     mobj_t*	mo2;
     line_t	junk;
-    int		i;
 		
     if ( gamemode == commercial)
     {
@@ -1562,13 +1537,7 @@ void A_BossDeath (mobj_t* mo)
 		
     }
 
-    
-    // make sure there is a player alive for victory
-    for (i=0 ; i<MAXPLAYERS ; i++)
-	if (playeringame[i] && players[i].health > 0)
-	    break;
-    
-    if (i==MAXPLAYERS)
+	if (!playeringame || player.health <= 0)
 	return;	// no one left alive, so do not end game
     
     // scan the remaining thinkers to see

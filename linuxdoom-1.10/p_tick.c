@@ -136,22 +136,18 @@ void P_Ticker (void)
 	return;
 		
     // pause if in menu and at least one tic has been run
-    if ( !netgame
-	 && menuactive
-	 && !demoplayback
-	 && players[consoleplayer].viewz != 1)
+    if (menuactive
+	 && player.viewz != 1)
     {
 	return;
     }
     
-		
-    for (i=0 ; i<MAXPLAYERS ; i++)
-	if (playeringame[i])
-	    P_PlayerThink (&players[i]);
+
+	if (playeringame)
+	    P_PlayerThink (&player);
 			
     P_RunThinkers ();
     P_UpdateSpecials ();
-    P_RespawnSpecials ();
 
     // for par times
     leveltime++;	

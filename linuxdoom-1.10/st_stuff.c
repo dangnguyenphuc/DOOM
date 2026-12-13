@@ -77,15 +77,9 @@ rcsid[] = "$Id: st_stuff.c,v 1.6 1997/02/03 22:45:13 b1 Exp $";
 //  that the normal face state will change
 #define ST_FACEPROBABILITY		96
 
-// For Responder
-#define ST_TOGGLECHAT		KEY_ENTER
-
 // Location of status bar
 #define ST_X				0
 #define ST_X2				104
-
-#define ST_FX  			143
-#define ST_FY  			169
 
 // Should be set to patch width
 //  for tall numbers later on
@@ -149,11 +143,6 @@ rcsid[] = "$Id: st_stuff.c,v 1.6 1997/02/03 22:45:13 b1 Exp $";
 #define ST_ARMSBGY			168
 #define ST_ARMSXSPACE		12
 #define ST_ARMSYSPACE		10
-
-// Frags pos.
-#define ST_FRAGSX			138
-#define ST_FRAGSY			171	
-#define ST_FRAGSWIDTH		2
 
 // ARMOR number pos.
 #define ST_ARMORWIDTH		3
@@ -279,35 +268,17 @@ static int		lu_palette;
 // used for timing
 static unsigned int	st_clock;
 
-// used for making messages go away
-static int		st_msgcounter=0;
-
-// used when in chat 
-static st_chatstateenum_t	st_chatstate;
-
 // whether in automap or first-person
 static st_stateenum_t	st_gamestate;
 
 // whether left-side main status bar is active
 static boolean		st_statusbaron;
 
-// whether status bar chat is active
-static boolean		st_chat;
+// arms background is always shown
+static boolean		st_armsbgon = true;
 
-// value of st_chat before message popped up
-static boolean		st_oldchat;
-
-// whether chat window has the cursor on
-static boolean		st_cursoron;
-
-// !deathmatch
-static boolean		st_notdeathmatch; 
-
-// !deathmatch && st_statusbaron
+// st_statusbaron
 static boolean		st_armson;
-
-// !deathmatch
-static boolean		st_fragson; 
 
 // main bar left
 static patch_t*		sbar;
@@ -327,9 +298,6 @@ static patch_t*		keys[NUMCARDS];
 // face status patches
 static patch_t*		faces[ST_NUMFACES];
 
-// face background
-static patch_t*		faceback;
-
  // main bar right
 static patch_t*		armsbg;
 
@@ -338,9 +306,6 @@ static patch_t*		arms[6][2];
 
 // ready-weapon widget
 static st_number_t	w_ready;
-
- // in deathmatch only, summary of frags stats
-static st_number_t	w_frags;
 
 // health widget
 static st_percent_t	w_health;
@@ -366,11 +331,6 @@ static st_number_t	w_ammo[4];
 
 // max ammo widgets
 static st_number_t	w_maxammo[4]; 
-
-
-
- // number of frags so far in deathmatch
-static int	st_fragscount;
 
 // used to use appopriately pained face
 static int	st_oldhealth = -1;
@@ -495,9 +455,6 @@ void ST_refreshBackground(void)
     {
 	V_DrawPatch(ST_X, 0, BG, sbar);
 
-	if (netgame)
-	    V_DrawPatch(ST_FX, 0, BG, faceback);
-
 	V_CopyRect(ST_X, 0, BG, ST_WIDTH, ST_HEIGHT, ST_X, ST_Y, FG);
     }
 
@@ -532,8 +489,6 @@ ST_Responder (event_t* ev)
   // if a user keypress...
   else if (ev->type == ev_keydown)
   {
-    if (!netgame)
-    {
       // b. - enabled for more debug fun.
       // if (gameskill != sk_nightmare) {
       
@@ -628,12 +583,11 @@ ST_Responder (event_t* ev)
       {
 	static char	buf[ST_MSGWIDTH];
 	sprintf(buf, "ang=0x%x;x,y=(0x%x,0x%x)",
-		players[consoleplayer].mo->angle,
-		players[consoleplayer].mo->x,
-		players[consoleplayer].mo->y);
+		player.mo->angle,
+		player.mo->x,
+		player.mo->y);
 	plyr->message = buf;
       }
-    }
     
     // 'clev' change-level cheat
     if (cht_CheckCheat(&cheat_clev, ev->data1))
@@ -924,28 +878,8 @@ void ST_updateWidgets(void)
     // refresh everything if this is him coming back to life
     ST_updateFaceWidget();
 
-    // used by the w_armsbg widget
-    st_notdeathmatch = !deathmatch;
-    
     // used by w_arms[] widgets
-    st_armson = st_statusbaron && !deathmatch; 
-
-    // used by w_frags widget
-    st_fragson = deathmatch && st_statusbaron; 
-    st_fragscount = 0;
-
-    for (i=0 ; i<MAXPLAYERS ; i++)
-    {
-	if (i != consoleplayer)
-	    st_fragscount += plyr->frags[i];
-	else
-	    st_fragscount -= plyr->frags[i];
-    }
-
-    // get rid of chat window if up because of message
-    if (!--st_msgcounter)
-	st_chat = st_oldchat;
-
+    st_armson = st_statusbaron; 
 }
 
 void ST_Ticker (void)
@@ -1019,10 +953,8 @@ void ST_drawWidgets(boolean refresh)
     int		i;
 
     // used by w_arms[] widgets
-    st_armson = st_statusbaron && !deathmatch;
+    st_armson = st_statusbaron;
 
-    // used by w_frags widget
-    st_fragson = deathmatch && st_statusbaron; 
 
     STlib_updateNum(&w_ready, refresh);
 
@@ -1044,8 +976,6 @@ void ST_drawWidgets(boolean refresh)
 
     for (i=0;i<3;i++)
 	STlib_updateMultIcon(&w_keyboxes[i], refresh);
-
-    STlib_updateNum(&w_frags, refresh);
 
 }
 
@@ -1129,10 +1059,6 @@ void ST_loadGraphics(void)
 	arms[i][1] = shortnum[i+2]; 
     }
 
-    // face backgrounds for different color players
-    sprintf(namebuf, "STFB%d", consoleplayer);
-    faceback = (patch_t *) W_CacheLumpName(namebuf, PU_STATIC);
-
     // status bar background bits
     sbar = (patch_t *) W_CacheLumpName("STBAR", PU_STATIC);
 
@@ -1193,7 +1119,6 @@ void ST_unloadGraphics(void)
 	Z_ChangeTag(keys[i], PU_CACHE);
 
     Z_ChangeTag(sbar, PU_CACHE);
-    Z_ChangeTag(faceback, PU_CACHE);
 
     for (i=0;i<ST_NUMFACES;i++)
 	Z_ChangeTag(faces[i], PU_CACHE);
@@ -1215,15 +1140,12 @@ void ST_initData(void)
     int		i;
 
     st_firsttime = true;
-    plyr = &players[consoleplayer];
+    plyr = &player;
 
     st_clock = 0;
-    st_chatstate = StartChatState;
     st_gamestate = FirstPersonState;
 
     st_statusbaron = true;
-    st_oldchat = st_chat = false;
-    st_cursoron = false;
 
     st_faceindex = 0;
     st_palette = -1;
@@ -1273,7 +1195,7 @@ void ST_createWidgets(void)
 		      ST_ARMSBGX,
 		      ST_ARMSBGY,
 		      armsbg,
-		      &st_notdeathmatch,
+		      &st_armsbgon,
 		      &st_statusbaron);
 
     // weapons owned
@@ -1286,14 +1208,6 @@ void ST_createWidgets(void)
 			   &st_armson);
     }
 
-    // frags sum
-    STlib_initNum(&w_frags,
-		  ST_FRAGSX,
-		  ST_FRAGSY,
-		  tallnum,
-		  &st_fragscount,
-		  &st_fragson,
-		  ST_FRAGSWIDTH);
 
     // faces
     STlib_initMultIcon(&w_faces,

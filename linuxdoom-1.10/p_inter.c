@@ -171,9 +171,7 @@ P_GiveWeapon
     boolean	gaveammo;
     boolean	gaveweapon;
 	
-    if (netgame
-	&& (deathmatch!=2)
-	 && !dropped )
+    if ( !dropped )
     {
 	// leave placed weapons forever on net games
 	if (player->weaponowned[weapon])
@@ -182,9 +180,6 @@ P_GiveWeapon
 	player->bonuscount += BONUSADD;
 	player->weaponowned[weapon] = true;
 
-	if (deathmatch)
-	    P_GiveAmmo (player, weaponinfo[weapon].ammo, 5);
-	else
 	    P_GiveAmmo (player, weaponinfo[weapon].ammo, 2);
 	player->pendingweapon = weapon;
 
@@ -414,48 +409,36 @@ P_TouchSpecialThing
 	if (!player->cards[it_bluecard])
 	    player->message = GOTBLUECARD;
 	P_GiveCard (player, it_bluecard);
-	if (!netgame)
-	    break;
 	return;
 	
       case SPR_YKEY:
 	if (!player->cards[it_yellowcard])
 	    player->message = GOTYELWCARD;
 	P_GiveCard (player, it_yellowcard);
-	if (!netgame)
-	    break;
 	return;
 	
       case SPR_RKEY:
 	if (!player->cards[it_redcard])
 	    player->message = GOTREDCARD;
 	P_GiveCard (player, it_redcard);
-	if (!netgame)
-	    break;
 	return;
 	
       case SPR_BSKU:
 	if (!player->cards[it_blueskull])
 	    player->message = GOTBLUESKUL;
 	P_GiveCard (player, it_blueskull);
-	if (!netgame)
-	    break;
 	return;
 	
       case SPR_YSKU:
 	if (!player->cards[it_yellowskull])
 	    player->message = GOTYELWSKUL;
 	P_GiveCard (player, it_yellowskull);
-	if (!netgame)
-	    break;
 	return;
 	
       case SPR_RSKU:
 	if (!player->cards[it_redskull])
 	    player->message = GOTREDSKULL;
 	P_GiveCard (player, it_redskull);
-	if (!netgame)
-	    break;
 	return;
 	
 	// medikits, heals
@@ -663,27 +646,22 @@ P_KillMobj
 	if (target->flags & MF_COUNTKILL)
 	    source->player->killcount++;	
 
-	if (target->player)
-	    source->player->frags[target->player-players]++;
     }
-    else if (!netgame && (target->flags & MF_COUNTKILL) )
+    else if (target->flags & MF_COUNTKILL)
     {
 	// count all monster deaths,
 	// even those caused by other monsters
-	players[0].killcount++;
+	player.killcount++;
     }
     
     if (target->player)
     {
-	// count environment kills against you
-	if (!source)	
-	    target->player->frags[target->player-players]++;
 			
 	target->flags &= ~MF_SOLID;
 	target->player->playerstate = PST_DEAD;
 	P_DropWeapon (target->player);
 
-	if (target->player == &players[consoleplayer]
+	if (target->player == &player
 	    && automapactive)
 	{
 	    // don't die in auto map,
@@ -856,8 +834,7 @@ P_DamageMobj
 	
 	temp = damage < 100 ? damage : 100;
 
-	if (player == &players[consoleplayer])
-	    I_Tactile (40,10,40+temp*2);
+	I_Tactile (40,10,40+temp*2);
     }
     
     // do the damage	

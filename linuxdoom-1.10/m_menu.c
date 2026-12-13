@@ -65,8 +65,6 @@ rcsid[] = "$Id: m_menu.c,v 1.7 1997/02/03 22:45:10 b1 Exp $";
 extern patch_t*		hu_font[HU_FONTSIZE];
 extern boolean		message_dontfuckwithme;
 
-extern boolean		chat_on;		// in heads-up code
-
 //
 // defaulted values
 //
@@ -554,11 +552,6 @@ void M_LoadSelect(int choice)
 //
 void M_LoadGame (int choice)
 {
-    if (netgame)
-    {
-	M_StartMessage(LOADNET,NULL,false);
-	return;
-    }
 	
     M_SetupNextMenu(&LoadDef);
     M_ReadSaveStrings();
@@ -685,11 +678,6 @@ void M_QuickLoadResponse(int ch)
 
 void M_QuickLoad(void)
 {
-    if (netgame)
-    {
-	M_StartMessage(QLOADNET,NULL,false);
-	return;
-    }
 	
     if (quickSaveSlot < 0)
     {
@@ -876,24 +864,6 @@ void M_Options(int choice)
 
 
 //
-//      Toggle messages on/off
-//
-void M_ChangeMessages(int choice)
-{
-    // warning: unused parameter `int choice'
-    choice = 0;
-    showMessages = 1 - showMessages;
-	
-    if (!showMessages)
-	players[consoleplayer].message = MSGOFF;
-    else
-	players[consoleplayer].message = MSGON ;
-
-    message_dontfuckwithme = true;
-}
-
-
-//
 // M_EndGame
 //
 void M_EndGameResponse(int ch)
@@ -911,9 +881,6 @@ void M_EndGame(int choice)
     choice = 0;
     if (!usergame)
     {
-    if (netgame)
-    {
-	M_StartMessage(NETEND,NULL,false);
 	return;
     }
 	
@@ -1001,9 +968,9 @@ void M_ChangeDetail(int choice)
     /*R_SetViewSize (screenblocks, detailLevel);
 
     if (!detailLevel)
-	players[consoleplayer].message = DETAILHI;
+	player.message = DETAILHI;
     else
-	players[consoleplayer].message = DETAILLO;*/
+	player.message = DETAILLO;*/
 }
 
 
@@ -1379,13 +1346,13 @@ boolean M_Responder (event_t* ev)
 	switch(ch)
 	{
 	  case KEY_MINUS:         // Screen size down
-	    if (automapactive || chat_on)
+	    if (automapactive)
 		return false;
 	    M_SizeDisplay(0);
 	    return true;
 				
 	  case KEY_EQUALS:        // Screen size up
-	    if (automapactive || chat_on)
+	    if (automapactive)
 		return false;
 	    M_SizeDisplay(1);
 	    return true;
@@ -1435,7 +1402,7 @@ boolean M_Responder (event_t* ev)
 	    usegamma++;
 	    if (usegamma > 4)
 		usegamma = 0;
-	    players[consoleplayer].message = gammamsg[usegamma];
+	    player.message = gammamsg[usegamma];
 	    I_SetPalette (W_CacheLumpName ("PLAYPAL",PU_CACHE));
 	    return true;
 				
@@ -1637,8 +1604,6 @@ void M_Drawer (void)
 void M_ClearMenus (void)
 {
     menuactive = 0;
-    // if (!netgame && usergame && paused)
-    //       sendpause = true;
 }
 
 

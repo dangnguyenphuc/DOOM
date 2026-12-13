@@ -1075,9 +1075,6 @@ void P_PlayerInSpecialSector (player_t* player)
 // P_UpdateSpecials
 // Animate planes, scroll walls, etc.
 //
-boolean		levelTimer;
-int		levelTimeCount;
-
 void P_UpdateSpecials (void)
 {
     anim_t*	anim;
@@ -1085,14 +1082,6 @@ void P_UpdateSpecials (void)
     int		i;
     line_t*	line;
 
-    
-    //	LEVEL TIMER
-    if (levelTimer == true)
-    {
-	levelTimeCount--;
-	if (!levelTimeCount)
-	    G_ExitLevel();
-    }
     
     //	ANIMATE FLATS AND TEXTURES GLOBALLY
     for (anim = anims ; anim < lastanim ; anim++)
@@ -1243,25 +1232,6 @@ void P_SpawnSpecials (void)
     if (W_CheckNumForName("texture2") >= 0)
 	episode = 2;
 
-    
-    // See if -TIMER needs to be used.
-    levelTimer = false;
-	
-    i = M_CheckParm("-avg");
-    if (i && deathmatch)
-    {
-	levelTimer = true;
-	levelTimeCount = 20 * 60 * 35;
-    }
-	
-    i = M_CheckParm("-timer");
-    if (i && deathmatch)
-    {
-	int	time;
-	time = atoi(myargv[i+1]) * 60 * 35;
-	levelTimer = true;
-	levelTimeCount = time;
-    }
     
     //	Init special SECTORs.
     sector = sectors;

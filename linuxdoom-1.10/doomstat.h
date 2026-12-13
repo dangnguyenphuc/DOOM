@@ -82,13 +82,6 @@ extern  int		gamemap;
 
 // Nightmare mode flag, single player.
 extern  boolean         respawnmonsters;
-
-// Netgame? Only true if >1 player.
-extern  boolean	netgame;
-
-// Flag: true only if started as net deathmatch.
-// An enum might handle altdeath/cooperative better.
-extern  boolean	deathmatch;	
 	
 
 
@@ -122,13 +115,6 @@ extern	int		scaledviewwidth;
 
 
 
-// This one is related to the 3-screen display mode.
-// ANG90 = left side, ANG270 = right
-extern  int	viewangleoffset;
-
-// Player taking events, and displaying.
-extern  int	consoleplayer;	
-extern  int	displayplayer;
 
 
 // -------------------------------------
@@ -181,19 +167,12 @@ extern	int		gametic;
 
 
 // Bookkeeping on players - state.
-extern	player_t	players[MAXPLAYERS];
+extern	player_t	player;
 
 // Alive? Disconnected?
-extern  boolean		playeringame[MAXPLAYERS];
+extern  boolean		playeringame;
 
 
-// Player spawn spots for deathmatch.
-#define MAX_DM_STARTS   10
-extern  mapthing_t      deathmatchstarts[MAX_DM_STARTS];
-extern  mapthing_t*	deathmatch_p;
-
-// Player spawn spots.
-extern  mapthing_t      playerstarts[MAXPLAYERS];
 
 // Intermission stats.
 // Parameters for world map / intermission.
@@ -229,7 +208,6 @@ extern  int             mouseSensitivity;
 // debug flag to cancel adaptiveness
 extern  boolean         singletics;	
 
-extern  int             bodyqueslot;
 
 
 

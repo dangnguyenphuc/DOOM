@@ -50,7 +50,7 @@ extern boolean		automapactive;
 
 
 //
-// Hack display negative frags.
+// Minus sign for negative numbers.
 //  Loads and store the stminus lump.
 //
 patch_t*		sttminus;

@@ -123,7 +123,6 @@ int			extralight;
 void (*colfunc) (void);
 void (*basecolfunc) (void);
 void (*fuzzcolfunc) (void);
-void (*transcolfunc) (void);
 void (*spanfunc) (void);
 
 
@@ -701,14 +700,12 @@ void R_ExecuteSetViewSize (void)
     {
 	colfunc = basecolfunc = R_DrawColumn;
 	fuzzcolfunc = R_DrawFuzzColumn;
-	transcolfunc = R_DrawTranslatedColumn;
 	spanfunc = R_DrawSpan;
     }
     else
     {
 	colfunc = basecolfunc = R_DrawColumnLow;
 	fuzzcolfunc = R_DrawFuzzColumn;
-	transcolfunc = R_DrawTranslatedColumn;
 	spanfunc = R_DrawSpanLow;
     }
 
@@ -785,8 +782,6 @@ void R_Init (void)
     printf ("\nR_InitLightTables");
     R_InitSkyMap ();
     printf ("\nR_InitSkyMap");
-    R_InitTranslationTables ();
-    printf ("\nR_InitTranslationsTables");
 	
     framecount = 0;
 }
@@ -832,7 +827,7 @@ void R_SetupFrame (player_t* player)
     viewplayer = player;
     viewx = player->mo->x;
     viewy = player->mo->y;
-    viewangle = player->mo->angle + viewangleoffset;
+    viewangle = player->mo->angle;
     extralight = player->extralight;
 
     viewz = player->viewz;

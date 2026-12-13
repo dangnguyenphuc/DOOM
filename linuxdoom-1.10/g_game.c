@@ -76,10 +76,10 @@ rcsid[] = "$Id: g_game.c,v 1.8 1997/02/03 22:45:09 b1 Exp $";
 boolean	G_CheckDemoStatus (void); 
 void	G_ReadDemoTiccmd (ticcmd_t* cmd); 
 void	G_WriteDemoTiccmd (ticcmd_t* cmd); 
-void	G_PlayerReborn (int player); 
+void	G_PlayerReborn (); 
 void	G_InitNew (skill_t skill, int episode, int map); 
  
-void	G_DoReborn (int playernum); 
+void	G_DoReborn (); 
  
 void	G_DoLoadLevel (void); 
 void	G_DoNewGame (void); 
@@ -109,15 +109,11 @@ boolean         noblit;                 // for comparative timing purposes
 int             starttime;          	// for comparative timing purposes  	 
  
 boolean         viewactive; 
+
+boolean         playeringame = true; 
+player_t        player; 
 ticcmd_t        localcmd;               // built from input, consumed by G_Ticker 
  
-boolean         deathmatch;           	// only if started as net death 
-boolean         netgame;                // only true if packets are broadcast 
-boolean         playeringame[MAXPLAYERS]; 
-player_t        players[MAXPLAYERS]; 
- 
-int             consoleplayer;          // player taking events and displaying 
-int             displayplayer;          // view being displayed 
 int             gametic; 
 int             levelstarttic;          // gametic at level start 
 int             totalkills, totalitems, totalsecret;    // for intermission 
@@ -166,8 +162,6 @@ int             joybspeed;
  
 #define MAXPLMOVE		(forwardmove[1]) 
  
-#define TURBOTHRESHOLD	0x32
-
 fixed_t		forwardmove[2] = {0x19, 0x32}; 
 fixed_t		sidemove[2] = {0x18, 0x28}; 
 fixed_t		angleturn[3] = {640, 1280, 320};	// + slow turn 
@@ -202,11 +196,6 @@ boolean*	joybuttons = &joyarray[1];		// allow [-1]
 int		savegameslot; 
 char		savedescription[32]; 
  
- 
-#define	BODYQUESIZE	32
-
-mobj_t*		bodyque[BODYQUESIZE]; 
-int		bodyqueslot; 
  
 void*		statcopy;				// for statistics driver
  
@@ -307,8 +296,6 @@ void G_BuildTiccmd (ticcmd_t* cmd)
 	side -= sidemove[speed];
     
     // buttons
-    cmd->chatchar = HU_dequeueChatChar(); 
- 
     if (gamekeydown[key_fire] || mousebuttons[mousebfire] 
 	|| joybuttons[joybfire]) 
 	cmd->buttons |= BT_ATTACK; 
@@ -426,7 +413,6 @@ extern  gamestate_t     wipegamestate;
  
 void G_DoLoadLevel (void) 
 { 
-    int             i; 
 
     // Set the sky map.
     // First thing, we have a dummy sky texture name,
@@ -456,16 +442,11 @@ void G_DoLoadLevel (void)
 
     gamestate = GS_LEVEL; 
 
-    for (i=0 ; i<MAXPLAYERS ; i++) 
-    { 
-	if (playeringame[i] && players[i].playerstate == PST_DEAD) 
-	    players[i].playerstate = PST_REBORN; 
-	memset (players[i].frags,0,sizeof(players[i].frags)); 
-    } 
+
+	if (playeringame && player.playerstate == PST_DEAD) 
+	    player.playerstate = PST_REBORN;
 		 
     P_SetupLevel (gameepisode, gamemap, 0, gameskill);    
-    displayplayer = consoleplayer;		// view the guy you are playing    
-    starttime = I_GetTime (); 
     gameaction = ga_nothing; 
     Z_CheckHeap ();
     
@@ -481,24 +462,10 @@ void G_DoLoadLevel (void)
  
 //
 // G_Responder  
-// Get info needed to make ticcmd_ts for the players.
+// Get info needed to make ticcmd_ts for the player.
 // 
 boolean G_Responder (event_t* ev) 
 { 
-    // allow spy mode changes even during the demo
-    if (gamestate == GS_LEVEL && ev->type == ev_keydown 
-	&& ev->data1 == KEY_F12 && (singledemo || !deathmatch) )
-    {
-	// spy mode 
-	do 
-	{ 
-	    displayplayer++; 
-	    if (displayplayer == MAXPLAYERS) 
-		displayplayer = 0; 
-	} while (!playeringame[displayplayer] && displayplayer != consoleplayer); 
-	return true; 
-    }
-    
     // any other key pops up menu if in demos
     if (gameaction == ga_nothing && !singledemo && 
 	(demoplayback || gamestate == GS_DEMOSCREEN) 
@@ -516,15 +483,8 @@ boolean G_Responder (event_t* ev)
  
     if (gamestate == GS_LEVEL) 
     { 
-#if 0 
-	if (devparm && ev->type == ev_keydown && ev->data1 == ';') 
-	{ 
-	    G_DeathMatchSpawnPlayer (0); 
-	    return true; 
-	} 
-#endif 
 	if (HU_Responder (ev)) 
-	    return true;	// chat ate the event 
+	    return true;	// HUD ate the event 
 	if (ST_Responder (ev)) 
 	    return true;	// status window ate it 
 	if (AM_Responder (ev)) 
@@ -582,18 +542,15 @@ boolean G_Responder (event_t* ev)
  
 //
 // G_Ticker
-// Make ticcmd_ts for the players.
+// Make ticcmd_ts for the player.
 //
 void G_Ticker (void) 
 { 
-    int		i;
-    int		buf; 
     ticcmd_t*	cmd;
     
     // do player reborns if needed
-    for (i=0 ; i<MAXPLAYERS ; i++) 
-	if (playeringame[i] && players[i].playerstate == PST_REBORN) 
-	    G_DoReborn (i);
+	if (playeringame && player.playerstate == PST_REBORN) 
+	    G_DoReborn ();
     
     // do things to change the game state
     while (gameaction != ga_nothing) 
@@ -640,32 +597,26 @@ void G_Ticker (void)
  
 	    memcpy (cmd, &localcmd, sizeof(ticcmd_t));
 	}
-    }
     
     // check for special buttons
-    for (i=0 ; i<MAXPLAYERS ; i++)
-    {
-	if (playeringame[i]) 
+	if (playeringame) 
 	{ 
-	    if (players[i].cmd.buttons & BT_SPECIAL) 
+	    if (player.cmd.buttons & BT_SPECIAL) 
 	    { 
-		switch (players[i].cmd.buttons & BT_SPECIALMASK) 
+		switch (player.cmd.buttons & BT_SPECIALMASK) 
 		{ 
 		  case BTS_PAUSE: 
 		    paused ^= 1;
 		    break; 
 					 
 		  case BTS_SAVEGAME: 
-		    if (!savedescription[0]) 
-			strcpy (savedescription, "NET GAME"); 
 		    savegameslot =  
-			(players[i].cmd.buttons & BTS_SAVEMASK)>>BTS_SAVESHIFT; 
+			(player.cmd.buttons & BTS_SAVEMASK)>>BTS_SAVESHIFT; 
 		    gameaction = ga_savegame; 
 		    break; 
 		} 
 	    } 
 	}
-    }
     
     // do main actions
     switch (gamestate) 
@@ -696,23 +647,6 @@ void G_Ticker (void)
 // PLAYER STRUCTURE FUNCTIONS
 // also see P_SpawnPlayer in P_Things
 //
-
-//
-// G_InitPlayer 
-// Called at the start.
-// Called by the game initialization functions.
-//
-void G_InitPlayer (int player) 
-{ 
-    player_t*	p; 
- 
-    // set up the saved info         
-    p = &players[player]; 
-	 
-    // clear everything else to defaults 
-    G_PlayerReborn (player); 
-	 
-} 
  
  
 
@@ -720,19 +654,15 @@ void G_InitPlayer (int player)
 // G_PlayerFinishLevel
 // Can when a player completes a level.
 //
-void G_PlayerFinishLevel (int player) 
-{ 
-    player_t*	p; 
-	 
-    p = &players[player]; 
-	 
-    memset (p->powers, 0, sizeof (p->powers)); 
-    memset (p->cards, 0, sizeof (p->cards)); 
-    p->mo->flags &= ~MF_SHADOW;		// cancel invisibility 
-    p->extralight = 0;			// cancel gun flashes 
-    p->fixedcolormap = 0;		// cancel ir gogles 
-    p->damagecount = 0;			// no palette changes 
-    p->bonuscount = 0; 
+void G_PlayerFinishLevel () 
+{	 
+    memset (player.powers, 0, sizeof (player.powers)); 
+    memset (player.cards, 0, sizeof (player.cards)); 
+    player.mo->flags &= ~MF_SHADOW;		// cancel invisibility 
+    player.extralight = 0;			// cancel gun flashes 
+    player.fixedcolormap = 0;		// cancel ir gogles 
+    player.damagecount = 0;			// no palette changes 
+    player.bonuscount = 0; 
 } 
  
 
@@ -741,27 +671,24 @@ void G_PlayerFinishLevel (int player)
 // Called after a player dies 
 // almost everything is cleared and initialized 
 //
-void G_PlayerReborn (int player) 
-{ 
-    player_t*	p; 
-    int		i; 
-    int		frags[MAXPLAYERS]; 
+void G_PlayerReborn () 
+{
+    player_t* p;
+    int		i;
     int		killcount;
     int		itemcount;
     int		secretcount; 
 	 
-    memcpy (frags,players[player].frags,sizeof(frags)); 
-    killcount = players[player].killcount; 
-    itemcount = players[player].itemcount; 
-    secretcount = players[player].secretcount; 
+    killcount = player.killcount; 
+    itemcount = player.itemcount; 
+    secretcount = player.secretcount; 
 	 
-    p = &players[player]; 
+    p = &player; 
     memset (p, 0, sizeof(*p)); 
- 
-    memcpy (players[player].frags, frags, sizeof(players[player].frags)); 
-    players[player].killcount = killcount; 
-    players[player].itemcount = itemcount; 
-    players[player].secretcount = secretcount; 
+
+    player.killcount = killcount; 
+    player.itemcount = itemcount; 
+    player.secretcount = secretcount; 
  
     p->usedown = p->attackdown = true;	// don't do anything immediately 
     p->playerstate = PST_LIVE;       
@@ -777,137 +704,12 @@ void G_PlayerReborn (int player)
 }
 
 //
-// G_CheckSpot  
-// Returns false if the player cannot be respawned
-// at the given mapthing_t spot  
-// because something is occupying it 
-//
-void P_SpawnPlayer (mapthing_t* mthing); 
- 
-boolean
-G_CheckSpot
-( int		playernum,
-  mapthing_t*	mthing ) 
-{ 
-    fixed_t		x;
-    fixed_t		y; 
-    subsector_t*	ss; 
-    unsigned		an; 
-    mobj_t*		mo; 
-    int			i;
-	
-    if (!players[playernum].mo)
-    {
-	// first spawn of level, before corpses
-	for (i=0 ; i<playernum ; i++)
-	    if (players[i].mo->x == mthing->x << FRACBITS
-		&& players[i].mo->y == mthing->y << FRACBITS)
-		return false;	
-	return true;
-    }
-		
-    x = mthing->x << FRACBITS; 
-    y = mthing->y << FRACBITS; 
-	 
-    if (!P_CheckPosition (players[playernum].mo, x, y) ) 
-	return false; 
- 
-    // flush an old corpse if needed 
-    if (bodyqueslot >= BODYQUESIZE) 
-	P_RemoveMobj (bodyque[bodyqueslot%BODYQUESIZE]); 
-    bodyque[bodyqueslot%BODYQUESIZE] = players[playernum].mo; 
-    bodyqueslot++; 
-	
-    // spawn a teleport fog 
-    ss = R_PointInSubsector (x,y); 
-    an = ( ANG45 * (mthing->angle/45) ) >> ANGLETOFINESHIFT; 
- 
-    mo = P_SpawnMobj (x+20*finecosine[an], y+20*finesine[an] 
-		      , ss->sector->floorheight 
-		      , MT_TFOG); 
-	 
-    if (players[consoleplayer].viewz != 1) 
-	S_StartSound (mo, sfx_telept);	// don't start sound on first frame 
- 
-    return true; 
-} 
-
-
-//
-// G_DeathMatchSpawnPlayer 
-// Spawns a player at one of the random death match spots 
-// called at level load and each death 
-//
-void G_DeathMatchSpawnPlayer (int playernum) 
-{ 
-    int             i,j; 
-    int				selections; 
-	 
-    selections = deathmatch_p - deathmatchstarts; 
-    if (selections < 4) 
-	I_Error ("Only %i deathmatch spots, 4 required", selections); 
- 
-    for (j=0 ; j<20 ; j++) 
-    { 
-	i = P_Random() % selections; 
-	if (G_CheckSpot (playernum, &deathmatchstarts[i]) ) 
-	{ 
-	    deathmatchstarts[i].type = playernum+1; 
-	    P_SpawnPlayer (&deathmatchstarts[i]); 
-	    return; 
-	} 
-    } 
- 
-    // no good spot, so the player will probably get stuck 
-    P_SpawnPlayer (&playerstarts[playernum]); 
-} 
-
-//
 // G_DoReborn 
 // 
-void G_DoReborn (int playernum) 
-{ 
-    int                             i; 
-	 
-    if (!netgame)
-    {
+void G_DoReborn () 
+{	
 	// reload the level from scratch
 	gameaction = ga_loadlevel;  
-    }
-    else 
-    {
-	// respawn at the start
-
-	// first dissasociate the corpse 
-	players[playernum].mo->player = NULL;   
-		 
-	// spawn at random spot if in death match 
-	if (deathmatch) 
-	{ 
-	    G_DeathMatchSpawnPlayer (playernum); 
-	    return; 
-	} 
-		 
-	if (G_CheckSpot (playernum, &playerstarts[playernum]) ) 
-	{ 
-	    P_SpawnPlayer (&playerstarts[playernum]); 
-	    return; 
-	}
-	
-	// try to spawn at one of the other players spots 
-	for (i=0 ; i<MAXPLAYERS ; i++)
-	{
-	    if (G_CheckSpot (playernum, &playerstarts[i]) ) 
-	    { 
-		playerstarts[i].type = playernum+1;	// fake as other player 
-		P_SpawnPlayer (&playerstarts[i]); 
-		playerstarts[i].type = i+1;		// restore 
-		return; 
-	    }	    
-	    // he's going to be inside something.  Too bad.
-	}
-	P_SpawnPlayer (&playerstarts[playernum]); 
-    } 
 } 
  
  
@@ -963,13 +765,11 @@ void G_SecretExitLevel (void)
  
 void G_DoCompleted (void) 
 { 
-    int             i; 
 	 
     gameaction = ga_nothing; 
  
-    for (i=0 ; i<MAXPLAYERS ; i++) 
-	if (playeringame[i]) 
-	    G_PlayerFinishLevel (i);        // take away cards and stuff 
+	if (playeringame) 
+	    G_PlayerFinishLevel ();        // take away cards and stuff 
 	 
     if (automapactive) 
 	AM_Stop (); 
@@ -980,9 +780,8 @@ void G_DoCompleted (void)
 	  case 8:
 	    gameaction = ga_victory;
 	    return;
-	  case 9: 
-	    for (i=0 ; i<MAXPLAYERS ; i++) 
-		players[i].didsecret = true; 
+	  case 9:
+		player.didsecret = true; 
 	    break;
 	}
 		
@@ -999,13 +798,12 @@ void G_DoCompleted (void)
 	 && (gamemode != commercial) ) 
     {
 	// exit secret level 
-	for (i=0 ; i<MAXPLAYERS ; i++) 
-	    players[i].didsecret = true; 
+	    player.didsecret = true; 
     } 
 //#endif
     
 	 
-    wminfo.didsecret = players[consoleplayer].didsecret; 
+    wminfo.didsecret = player.didsecret; 
     wminfo.epsd = gameepisode -1; 
     wminfo.last = gamemap -1;
     
@@ -1056,23 +854,16 @@ void G_DoCompleted (void)
     wminfo.maxkills = totalkills; 
     wminfo.maxitems = totalitems; 
     wminfo.maxsecret = totalsecret; 
-    wminfo.maxfrags = 0; 
     if ( gamemode == commercial )
 	wminfo.partime = 35*cpars[gamemap-1]; 
     else
 	wminfo.partime = 35*pars[gameepisode][gamemap]; 
-    wminfo.pnum = consoleplayer; 
  
-    for (i=0 ; i<MAXPLAYERS ; i++) 
-    { 
-	wminfo.plyr[i].in = playeringame[i]; 
-	wminfo.plyr[i].skills = players[i].killcount; 
-	wminfo.plyr[i].sitems = players[i].itemcount; 
-	wminfo.plyr[i].ssecret = players[i].secretcount; 
-	wminfo.plyr[i].stime = leveltime; 
-	memcpy (wminfo.plyr[i].frags, players[i].frags 
-		, sizeof(wminfo.plyr[i].frags)); 
-    } 
+	wminfo.plyr.in = playeringame; 
+	wminfo.plyr.skills = player.killcount; 
+	wminfo.plyr.sitems = player.itemcount; 
+	wminfo.plyr.ssecret = player.secretcount; 
+	wminfo.plyr.stime = leveltime;
  
     gamestate = GS_INTERMISSION; 
     viewactive = false; 
@@ -1093,7 +884,7 @@ void G_WorldDone (void)
     gameaction = ga_worlddone; 
 
     if (secretexit) 
-	players[consoleplayer].didsecret = true; 
+	player.didsecret = true; 
 
     if ( gamemode == commercial )
     {
@@ -1145,7 +936,6 @@ void G_LoadGame (char* name)
 void G_DoLoadGame (void) 
 { 
     int		length; 
-    int		i; 
     int		a,b,c; 
     char	vcheck[VERSIONSIZE]; 
 	 
@@ -1163,9 +953,8 @@ void G_DoLoadGame (void)
 			 
     gameskill = *save_p++; 
     gameepisode = *save_p++; 
-    gamemap = *save_p++; 
-    for (i=0 ; i<MAXPLAYERS ; i++) 
-	playeringame[i] = *save_p++; 
+    gamemap = *save_p++;
+	playeringame = *save_p++; 
 
     // load a base level 
     G_InitNew (gameskill, gameepisode, gamemap); 
@@ -1217,7 +1006,6 @@ void G_DoSaveGame (void)
     char	name2[VERSIONSIZE]; 
     char*	description; 
     int		length; 
-    int		i; 
 	
     if (M_CheckParm("-cdrom"))
 	sprintf(name,"c:\\doomdata\\"SAVEGAMENAME"%d.dsg",savegameslot);
@@ -1236,14 +1024,12 @@ void G_DoSaveGame (void)
 	 
     *save_p++ = gameskill; 
     *save_p++ = gameepisode; 
-    *save_p++ = gamemap; 
-    for (i=0 ; i<MAXPLAYERS ; i++) 
-	*save_p++ = playeringame[i]; 
+    *save_p++ = gamemap;
     *save_p++ = leveltime>>16; 
     *save_p++ = leveltime>>8; 
     *save_p++ = leveltime; 
  
-    P_ArchivePlayers (); 
+    P_ArchivePlayer (); 
     P_ArchiveWorld (); 
     P_ArchiveThinkers (); 
     P_ArchiveSpecials (); 
@@ -1257,7 +1043,7 @@ void G_DoSaveGame (void)
     gameaction = ga_nothing; 
     savedescription[0] = 0;		 
 	 
-    players[consoleplayer].message = GGSAVED; 
+    player.message = GGSAVED; 
 
     // draw the pattern into the back screen
     R_FillBackScreen ();	
@@ -1267,7 +1053,6 @@ void G_DoSaveGame (void)
 //
 // G_InitNew
 // Can be called by the startup code or the menu task,
-// consoleplayer, displayplayer, playeringame[] should be set. 
 //
 skill_t	d_skill; 
 int     d_episode; 
@@ -1290,13 +1075,10 @@ void G_DoNewGame (void)
 {
     demoplayback = false; 
     netdemo = false;
-    netgame = false;
-    deathmatch = false;
-    playeringame[1] = playeringame[2] = playeringame[3] = 0;
+    playeringame = true;
     respawnparm = false;
     fastparm = false;
     nomonsters = false;
-    consoleplayer = 0;
     G_InitNew (d_skill, d_episode, d_map); 
     gameaction = ga_nothing; 
 } 
@@ -1314,7 +1096,6 @@ G_InitNew
     int             i; 
 	 
     if (paused) 
-    { 
 	paused = false; 
 	
 
@@ -1376,11 +1157,8 @@ G_InitNew
 	mobjinfo[MT_HEADSHOT].speed = 10*FRACUNIT; 
 	mobjinfo[MT_TROOPSHOT].speed = 10*FRACUNIT; 
     } 
-	 
-			 
-    // force players to be initialized upon first level load         
-    for (i=0 ; i<MAXPLAYERS ; i++) 
-	players[i].playerstate = PST_REBORN; 
+	
+	player.playerstate = PST_REBORN; 
  
     usergame = true;                // will be set false if a demo 
     paused = false; 

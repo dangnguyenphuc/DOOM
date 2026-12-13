@@ -204,18 +204,13 @@ void F_Ticker (void)
     if ( (gamemode == commercial)
       && ( finalecount > 50) )
     {
-      // go on to the next level
-      for (i=0 ; i<MAXPLAYERS ; i++)
-	if (players[i].cmd.buttons)
-	  break;
-				
-      if (i < MAXPLAYERS)
-      {	
+	if (player.cmd.buttons)
+	{
 	if (gamemap == 30)
 	  F_StartCast ();
 	else
 	  gameaction = ga_worlddone;
-      }
+	}
     }
     
     // advance animation

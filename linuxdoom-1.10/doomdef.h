@@ -92,11 +92,6 @@ typedef enum
 //(int)(SCREEN_MUL*BASE_WIDTH*INV_ASPECT_RATIO) //200
 
 
-
-
-// The maximum number of players, multiplayer/networking.
-#define MAXPLAYERS		4
-
 // State updates, number of tics / second.
 #define TICRATE		35
 

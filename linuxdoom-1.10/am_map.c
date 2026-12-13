@@ -457,7 +457,6 @@ void AM_changeWindowLoc(void)
 //
 void AM_initVariables(void)
 {
-    int pnum;
     static event_t st_notify = { ev_keyup, AM_MSGENTERED };
 
     automapactive = true;
@@ -473,14 +472,8 @@ void AM_initVariables(void)
 
     m_w = FTOM(f_w);
     m_h = FTOM(f_h);
-
-    // find player to center on initially
-    if (!playeringame[pnum = consoleplayer])
-	for (pnum=0;pnum<MAXPLAYERS;pnum++)
-	    if (playeringame[pnum])
-		break;
-  
-    plr = &players[pnum];
+	if (playeringame)
+   		plr = &player;
     m_x = plr->mo->x - m_w/2;
     m_y = plr->mo->y - m_h/2;
     AM_changeWindowLoc();
@@ -698,7 +691,7 @@ AM_Responder
 	    cheatstate=0;
 	    rc = false;
 	}
-	if (!deathmatch && cht_CheckCheat(&cheat_amap, ev->data1))
+	if (cht_CheckCheat(&cheat_amap, ev->data1))
 	{
 	    rc = false;
 	    cheating = (cheating+1) % 3;
@@ -1245,8 +1238,6 @@ void AM_drawPlayers(void)
     int		their_color = -1;
     int		color;
 
-    if (!netgame)
-    {
 	if (cheating)
 	    AM_drawLineCharacter
 		(cheat_player_arrow, NUMCHEATPLYRLINES, 0,
@@ -1255,30 +1246,6 @@ void AM_drawPlayers(void)
 	    AM_drawLineCharacter
 		(player_arrow, NUMPLYRLINES, 0, plr->mo->angle,
 		 WHITE, plr->mo->x, plr->mo->y);
-	return;
-    }
-
-    for (i=0;i<MAXPLAYERS;i++)
-    {
-	their_color++;
-	p = &players[i];
-
-	if ( (deathmatch && !singledemo) && p != plr)
-	    continue;
-
-	if (!playeringame[i])
-	    continue;
-
-	if (p->powers[pw_invisibility])
-	    color = 246; // *close* to black
-	else
-	    color = their_colors[their_color];
-	
-	AM_drawLineCharacter
-	    (player_arrow, NUMPLYRLINES, 0, p->mo->angle,
-	     color, p->mo->x, p->mo->y);
-    }
-
 }
 
 void

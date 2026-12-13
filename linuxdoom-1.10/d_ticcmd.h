@@ -29,16 +29,13 @@
 #pragma interface
 #endif
 
-// The data sampled per tick (single player)
-// and transmitted to other peers (multiplayer).
-// Mainly movements/button commands per game tick,
-// plus a checksum for internal state consistency.
+// The data sampled per tick.
+// Mainly movements/button commands per game tick.
 typedef struct
 {
     char	forwardmove;	// *2048 for move
     char	sidemove;	// *2048 for move
     short	angleturn;	// <<16 for angle delta
-    byte	chatchar;
     byte	buttons;
 } ticcmd_t;
 

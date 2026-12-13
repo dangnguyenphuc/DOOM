@@ -42,23 +42,20 @@ byte*		save_p;
 
 
 //
-// P_ArchivePlayers
+// P_ArchivePlayer
 //
-void P_ArchivePlayers (void)
+void P_ArchivePlayer (void)
 {
-    int		i;
     int		j;
     player_t*	dest;
 		
-    for (i=0 ; i<MAXPLAYERS ; i++)
-    {
-	if (!playeringame[i])
-	    continue;
+	if (!playeringame)
+	    return;
 	
 	PADSAVEP();
 
 	dest = (player_t *)save_p;
-	memcpy (dest,&players[i],sizeof(player_t));
+	memcpy (dest,&player,sizeof(player_t));
 	save_p += sizeof(player_t);
 	for (j=0 ; j<NUMPSPRITES ; j++)
 	{
@@ -68,7 +65,6 @@ void P_ArchivePlayers (void)
 		    = (state_t *)(dest->psprites[j].state-states);
 	    }
 	}
-    }
 }
 
 
@@ -78,33 +74,29 @@ void P_ArchivePlayers (void)
 //
 void P_UnArchivePlayers (void)
 {
-    int		i;
     int		j;
 	
-    for (i=0 ; i<MAXPLAYERS ; i++)
-    {
-	if (!playeringame[i])
-	    continue;
+	if (!playeringame)
+	    return;
 	
 	PADSAVEP();
 
-	memcpy (&players[i],save_p, sizeof(player_t));
+	memcpy (&player,save_p, sizeof(player_t));
 	save_p += sizeof(player_t);
 	
 	// will be set when unarc thinker
-	players[i].mo = NULL;	
-	players[i].message = NULL;
-	players[i].attacker = NULL;
+	player.mo = NULL;	
+	player.message = NULL;
+	player.attacker = NULL;
 
 	for (j=0 ; j<NUMPSPRITES ; j++)
 	{
-	    if (players[i]. psprites[j].state)
+	    if (player. psprites[j].state)
 	    {
-		players[i]. psprites[j].state 
-		    = &states[ (int)players[i].psprites[j].state ];
+		player. psprites[j].state 
+		    = &states[ (int)player.psprites[j].state ];
 	    }
 	}
-    }
 }
 
 
@@ -245,10 +237,6 @@ void P_ArchiveThinkers (void)
 	    memcpy (mobj, th, sizeof(*mobj));
 	    save_p += sizeof(*mobj);
 	    mobj->state = (state_t *)(mobj->state - states);
-	    
-	    if (mobj->player)
-		mobj->player = (player_t *)((mobj->player-players) + 1);
-	    continue;
 	}
 		
 	// I_Error ("P_ArchiveThinkers: Unknown thinker function");
@@ -303,7 +291,7 @@ void P_UnArchiveThinkers (void)
 	    mobj->target = NULL;
 	    if (mobj->player)
 	    {
-		mobj->player = &players[(int)mobj->player-1];
+		mobj->player = &player;
 		mobj->player->mo = mobj;
 	    }
 	    P_SetThingPosition (mobj);
