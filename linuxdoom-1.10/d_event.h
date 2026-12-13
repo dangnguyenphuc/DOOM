@@ -57,7 +57,6 @@ typedef enum
     ga_newgame,
     ga_loadgame,
     ga_savegame,
-    ga_playdemo,
     ga_completed,
     ga_victory,
     ga_worlddone,

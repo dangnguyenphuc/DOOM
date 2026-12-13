@@ -763,11 +763,6 @@ void M_DrawNewGame(void)
 
 void M_NewGame(int choice)
 {
-    if (netgame && !demoplayback)
-    {
-	M_StartMessage(NEWGAME,NULL,false);
-	return;
-    }
 	
     if ( gamemode == commercial )
 	M_SetupNextMenu(&NewDef);

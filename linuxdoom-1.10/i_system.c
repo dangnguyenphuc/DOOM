@@ -151,7 +151,6 @@ byte*	I_AllocLow(int length)
 //
 // I_Error
 //
-extern boolean demorecording;
 
 void I_Error (char *error, ...)
 {
@@ -167,9 +166,6 @@ void I_Error (char *error, ...)
     fflush( stderr );
 
     // Shutdown. Here might be other errors.
-    if (demorecording)
-	G_CheckDemoStatus();
-
     I_ShutdownGraphics();
     
     exit(-1);

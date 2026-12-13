@@ -96,7 +96,6 @@ boolean         fastparm;	// checkparm of -fast
 
 boolean         drone;
 
-boolean		singletics = false; // debug flag to cancel adaptiveness
 
 
 
@@ -201,9 +200,6 @@ void D_Display (void)
     boolean			wipe;
     boolean			redrawsbar;
 
-    if (nodrawers)
-	return;                    // for comparative timing / profiling
-		
     redrawsbar = false;
     
     // change the view size if needed
@@ -362,9 +358,9 @@ static void D_RunTic (void)
 //
 void D_DoomLoop (void)
 {
-    if (demorecording)
-	G_BeginRecording ();
-		
+    int		lasttic;
+    int		nowtic;
+
     if (M_CheckParm ("-debugfile"))
     {
 	char    filename[20];
@@ -382,8 +378,8 @@ void D_DoomLoop (void)
 	// frame syncronous IO operations
 	I_StartFrame ();                
 	
-	// process one or more tics
-	if (singletics)
+	// wait for at least one real tic, then catch up
+	do
 	{
 	    nowtic = I_GetTime ();
 	} while (nowtic == lasttic);
@@ -402,7 +398,7 @@ void D_DoomLoop (void)
 
 
 //
-//  DEMO LOOP
+//  TITLE LOOP
 //
 int             demosequence;
 int             pagetic;
@@ -432,7 +428,7 @@ void D_PageDrawer (void)
 
 //
 // D_AdvanceDemo
-// Called after each demo or intro demosequence finishes
+// Called when a title page finishes
 //
 void D_AdvanceDemo (void)
 {
@@ -441,8 +437,7 @@ void D_AdvanceDemo (void)
 
 
 //
-// This cycles through the demo sequences.
-// FIXME - version dependend demo numbers?
+// This cycles through the title pages.
 //
  void D_DoAdvanceDemo (void)
 {
@@ -452,10 +447,7 @@ void D_AdvanceDemo (void)
     paused = false;
     gameaction = ga_nothing;
 
-    if ( gamemode == retail )
-      demosequence = (demosequence+1)%7;
-    else
-      demosequence = (demosequence+1)%6;
+    demosequence = (demosequence+1)%3;
     
     switch (demosequence)
     {
@@ -468,17 +460,11 @@ void D_AdvanceDemo (void)
 	pagename = "TITLEPIC";
 	break;
       case 1:
-	G_DeferedPlayDemo ("demo1");
-	break;
-      case 2:
 	pagetic = 200;
 	gamestate = GS_DEMOSCREEN;
 	pagename = "CREDIT";
 	break;
-      case 3:
-	G_DeferedPlayDemo ("demo2");
-	break;
-      case 4:
+      case 2:
 	gamestate = GS_DEMOSCREEN;
 	if ( gamemode == commercial)
 	{
@@ -494,13 +480,6 @@ void D_AdvanceDemo (void)
 	    else
 	      pagename = "HELP2";
 	}
-	break;
-      case 5:
-	G_DeferedPlayDemo ("demo3");
-	break;
-        // THE DEFINITIVE DOOM Special Edition demo
-      case 6:
-	G_DeferedPlayDemo ("demo4");
 	break;
     }
 }
@@ -918,18 +897,6 @@ void D_DoomMain (void)
 	    D_AddFile (myargv[p]);
     }
 
-    p = M_CheckParm ("-playdemo");
-
-    if (!p)
-	p = M_CheckParm ("-timedemo");
-
-    if (p && p < myargc-1)
-    {
-	sprintf (file,"%s.lmp", myargv[p+1]);
-	D_AddFile (file);
-	printf("Playing demo %s.lmp.\n",myargv[p+1]);
-    }
-    
     // get skill / episode / map from parms
     startskill = sk_medium;
     startepisode = 1;
@@ -1076,29 +1043,6 @@ void D_DoomMain (void)
     }
     
     // start the apropriate game based on parms
-    p = M_CheckParm ("-record");
-
-    if (p && p < myargc-1)
-    {
-	G_RecordDemo (myargv[p+1]);
-	autostart = true;
-    }
-	
-    p = M_CheckParm ("-playdemo");
-    if (p && p < myargc-1)
-    {
-	singledemo = true;              // quit after one demo
-	G_DeferedPlayDemo (myargv[p+1]);
-	D_DoomLoop ();  // never returns
-    }
-	
-    p = M_CheckParm ("-timedemo");
-    if (p && p < myargc-1)
-    {
-	G_TimeDemo (myargv[p+1]);
-	D_DoomLoop ();  // never returns
-    }
-	
     p = M_CheckParm ("-loadgame");
     if (p && p < myargc-1)
     {

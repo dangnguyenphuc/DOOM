@@ -101,8 +101,6 @@ extern  boolean	paused;		// Game Pause?
 
 extern  boolean		viewactive;
 
-extern  boolean		nodrawers;
-extern  boolean		noblit;
 
 extern	int		viewwindowx;
 extern	int		viewwindowy;
@@ -131,18 +129,9 @@ extern  int	leveltime;	// tics in game play for par
 
 
 
-// --------------------------------------
-// DEMO playback/recording related stuff.
-// No demo, there is a human player in charge?
 // Disable save/end game?
 extern  boolean	usergame;
 
-//?
-extern  boolean	demoplayback;
-extern  boolean	demorecording;
-
-// Quit after playing a demo from cmdline.
-extern  boolean		singledemo;	
 
 
 
@@ -204,9 +193,6 @@ extern  boolean         precache;
 extern  gamestate_t     wipegamestate;
 
 extern  int             mouseSensitivity;
-//?
-// debug flag to cancel adaptiveness
-extern  boolean         singletics;	
 
 
 
