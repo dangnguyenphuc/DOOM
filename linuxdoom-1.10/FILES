@@ -6,7 +6,6 @@ total 1258
 -rw-r--r--   1 b1       prog         2494 Jan 18 15:07 am_map.h
 -rw-r--r--   1 b1       prog         1499 Jan 18 15:07 am_oids.c
 -rw-r--r--   1 b1       prog          338 Jan 18 15:07 am_oids.h
--rw-r--r--   1 b1       prog        14005 Jan 18 15:07 d_french.h
 -rw-r--r--   1 b1       prog        25287 Jan 18 15:07 d_main.c
 -rw-r--r--   1 b1       prog        15586 Jan 18 15:07 d_net.c
 -rw-r--r--   1 b1       prog          744 Jan 18 15:07 defs.inc
