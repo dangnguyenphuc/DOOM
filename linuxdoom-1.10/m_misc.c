@@ -203,11 +203,6 @@ extern int	screenblocks;
 
 extern int	showMessages;
 
-#ifdef LINUX
-char*		mousetype;
-char*		mousedev;
-#endif
-
 
 
 typedef struct
@@ -238,11 +233,6 @@ default_t	defaults[] =
     {"key_strafe",&key_strafe, KEY_RALT},
     {"key_speed",&key_speed, KEY_RSHIFT},
     
-#endif
-
-#ifdef LINUX
-    {"mousedev", (int*)&mousedev, (int)"/dev/ttyS0"},
-    {"mousetype", (int*)&mousetype, (int)"microsoft"},
 #endif
 
     {"use_mouse",&usemouse, 1},
