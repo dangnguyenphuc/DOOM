@@ -127,8 +127,6 @@ void P_RunThinkers (void)
 
 void P_Ticker (void)
 {
-    int		i;
-    
     // run the tic
     if (paused)
 	return;

@@ -372,12 +372,12 @@ boolean HU_Responder(event_t *ev)
     if (ev->type != ev_keydown)
 	return false;
 
-	if (ev->data1 == HU_MSGREFRESH)
-	{
-	    message_on = true;
-	    message_counter = HU_MSGTIMEOUT;
-	    eatkey = true;
-	}
+    if (ev->data1 == HU_MSGREFRESH)
+    {
+	message_on = true;
+	message_counter = HU_MSGTIMEOUT;
+	eatkey = true;
+    }
 
     return eatkey;
 

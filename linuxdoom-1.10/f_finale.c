@@ -196,8 +196,6 @@ boolean F_Responder (event_t *event)
 //
 void F_Ticker (void)
 {
-    int		i;
-    
     // check for skipping
     if ( (gamemode == commercial)
       && ( finalecount > 50) )
@@ -377,7 +375,6 @@ void F_StartCast (void)
 void F_CastTicker (void)
 {
     int		st;
-    int		sfx;
 	
     if (--casttics > 0)
 	return;			// not time to change state yet

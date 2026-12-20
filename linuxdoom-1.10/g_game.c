@@ -832,11 +832,11 @@ void G_DoCompleted (void)
     else
 	wminfo.partime = 35*pars[gameepisode][gamemap]; 
  
-	wminfo.plyr.in = playeringame; 
-	wminfo.plyr.skills = player.killcount; 
-	wminfo.plyr.sitems = player.itemcount; 
-	wminfo.plyr.ssecret = player.secretcount; 
-	wminfo.plyr.stime = leveltime;
+    wminfo.plyr.in = playeringame; 
+    wminfo.plyr.skills = player.killcount; 
+    wminfo.plyr.sitems = player.itemcount; 
+    wminfo.plyr.ssecret = player.secretcount; 
+    wminfo.plyr.stime = leveltime;
  
     gamestate = GS_INTERMISSION; 
     viewactive = false; 
@@ -908,13 +908,12 @@ void G_LoadGame (char* name)
 
 void G_DoLoadGame (void) 
 { 
-    int		length; 
     int		a,b,c; 
     char	vcheck[VERSIONSIZE]; 
 	 
     gameaction = ga_nothing; 
 	 
-    length = M_ReadFile (savename, &savebuffer); 
+    M_ReadFile (savename, &savebuffer); 
     save_p = savebuffer + SAVESTRINGSIZE;
     
     // skip the description field 
