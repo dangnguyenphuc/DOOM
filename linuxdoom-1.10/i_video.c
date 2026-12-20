@@ -800,6 +800,10 @@ void I_InitGraphics(void)
     // create the colormap
     X_cmap = XCreateColormap(X_display, RootWindow(X_display,
 						   X_screen), X_visual, AllocAll);
+    // Normally the window manager installs a window's colormap. With no
+    // window manager (e.g. a bare Xephyr), pixels would be looked up in the
+    // default colormap and show wrong colors, so install ours directly.
+    XInstallColormap(X_display, X_cmap);
 
     // setup attributes for main window
     attribmask = CWEventMask | CWColormap | CWBorderPixel;
