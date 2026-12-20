@@ -926,7 +926,6 @@ void G_DoLoadGame (void)
     gameskill = *save_p++; 
     gameepisode = *save_p++; 
     gamemap = *save_p++;
-	playeringame = *save_p++; 
 
     // load a base level 
     G_InitNew (gameskill, gameepisode, gamemap); 
