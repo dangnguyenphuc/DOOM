@@ -66,7 +66,7 @@
 #include "g_game.h"
 
 
-#define SAVEGAMESIZE	0x2c000
+#define SAVEGAMESIZE	(0x2c000 * (sizeof(void *) / 4))
 #define SAVESTRINGSIZE	24
 
 

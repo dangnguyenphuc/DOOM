@@ -1030,7 +1030,7 @@ void D_DoomMain (void)
 	// for statistics driver
 	extern  void*	statcopy;                            
 
-	statcopy = (void*)atoi(myargv[p+1]);
+	statcopy = (void*)(uintptr_t)strtoull(myargv[p+1], NULL, 10);
 	printf ("External statistics registered.\n");
     }
     

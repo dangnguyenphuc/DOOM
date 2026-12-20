@@ -6,7 +6,7 @@
 #
 CC=  gcc  # gcc or g++
 
-CFLAGS=-g -Wall -std=gnu17 -DNORMALUNIX -DLINUX # -DUSEASM 
+CFLAGS=-g -Wall -std=gnu17 -fsigned-char -DNORMALUNIX -DLINUX # -DUSEASM 
 LDFLAGS=
 LIBS=-lXext -lX11 -lm
 

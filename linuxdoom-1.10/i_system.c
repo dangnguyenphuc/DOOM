@@ -44,7 +44,7 @@
 
 
 
-int	mb_used = 6;
+int	mb_used = 6 * (sizeof(void *) / 4);	// 12 MB on 64-bit
 
 
 void
