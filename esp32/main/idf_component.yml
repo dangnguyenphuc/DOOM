@@ -1,0 +1,3 @@
+## Fetched on the first build. Drives the RGB LED on S3/C3 DevKits.
+dependencies:
+  espressif/led_strip: "^2.4.1"

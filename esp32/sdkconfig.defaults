@@ -1,0 +1,4 @@
+# The firmware drives the chip's own USB port (USB Serial/JTAG) itself,
+# so stop the log console from writing to it at the same time.
+# (Ignored on the classic ESP32, which has no such port.)
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
