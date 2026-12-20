@@ -74,6 +74,7 @@ int		X_height;
 boolean		doShm;
 
 XShmSegmentInfo	X_shminfo;
+static boolean	shmAttached;	// X server has attached X_shminfo
 int		X_shmeventtype;
 
 // Fake mouse handling.
@@ -162,9 +163,16 @@ int xlatekey(void)
 
 void I_ShutdownGraphics(void)
 {
-  // Detach from X server
+  // Nothing to release if graphics never got this far
+  //  (I_Error can run before I_InitGraphics).
+  if (!shmAttached)
+    return;
+  shmAttached = false;
+
+  // Detach from X server.
+  // Don't call I_Error here: it calls this function again.
   if (!XShmDetach(X_display, &X_shminfo))
-	    I_Error("XShmDetach() failed in I_ShutdownGraphics()");
+    fprintf(stderr, "XShmDetach() failed in I_ShutdownGraphics()\n");
 
   // Release shared memory.
   shmdt(X_shminfo.shmaddr);
@@ -890,6 +898,7 @@ void I_InitGraphics(void)
 	// get the X server to attach to it
 	if (!XShmAttach(X_display, &X_shminfo))
 	    I_Error("XShmAttach() failed in InitGraphics()");
+	shmAttached = true;
 
     }
     else
