@@ -457,8 +457,8 @@ EV_BuildStairs
 
     floormove_t*	floor;
     
-    fixed_t		stairsize;
-    fixed_t		speed;
+    fixed_t		stairsize = 0;	// set by the switch below
+    fixed_t		speed = 0;
 
     secnum = -1;
     rtn = 0;

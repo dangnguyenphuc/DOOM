@@ -775,7 +775,7 @@ void R_SortVisSprites (void)
     int			i;
     int			count;
     vissprite_t*	ds;
-    vissprite_t*	best;
+    vissprite_t*	best = NULL;	// set by each sort pass
     static vissprite_t	unsorted;
     fixed_t		bestscale;
 

@@ -6,7 +6,7 @@
 #
 CC=  gcc  # gcc or g++
 
-CFLAGS=-g -Wall -std=gnu17 -fsigned-char -DNORMALUNIX -DLINUX # -DUSEASM
+CFLAGS=-g -O2 -fno-strict-aliasing -fwrapv -Wall -std=gnu17 -fsigned-char -DNORMALUNIX -DLINUX # -DUSEASM
 LDFLAGS=
 LIBS=-lXext -lX11 -lm
 
