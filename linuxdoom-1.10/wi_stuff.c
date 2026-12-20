@@ -963,7 +963,7 @@ void WI_loadData(void)
 {
     int		i;
     int		j;
-    char	name[9];
+    char	name[40];
     anim_t*	a;
 
     if (gamemode == commercial)

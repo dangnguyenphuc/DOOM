@@ -573,7 +573,7 @@ P_SetupLevel
   int		playermask,
   skill_t	skill)
 {
-    char	lumpname[9];
+    char	lumpname[16];
     int		lumpnum;
 	
     totalkills = totalitems = totalsecret = 0;

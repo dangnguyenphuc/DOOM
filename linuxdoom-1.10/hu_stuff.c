@@ -247,7 +247,7 @@ void HU_Init(void)
 
     int		i;
     int		j;
-    char	buffer[9];
+    char	buffer[20];
 
     // load the heads-up font
     j = HU_FONTSTART;
