@@ -49,7 +49,6 @@
 
 #include "g_game.h"
 
-#include "m_argv.h"
 #include "m_swap.h"
 
 #include "doomstat.h"
@@ -57,6 +56,7 @@
 // Data.
 
 #include "m_menu.h"
+#include "doomconfig.h"
 
 
 
@@ -66,15 +66,15 @@ extern boolean		message_dontfuckwithme;
 //
 // defaulted values
 //
-int			mouseSensitivity;       // has default
+int			mouseSensitivity = CFG_MOUSE_SENSITIVITY;
 
-// Show messages has default, 0 = off, 1 = on
-int			showMessages;
+// Show messages, 0 = off, 1 = on
+int			showMessages = CFG_SHOW_MESSAGES;
 	
 
-// Blocky mode, has default, 0 = high, 1 = normal
-int			detailLevel;		
-int			screenblocks;		// has default
+// Blocky mode, 0 = high, 1 = normal
+int			detailLevel = CFG_DETAIL;
+int			screenblocks = CFG_SCREENBLOCKS;
 
 // temp for screenblocks (0-9)
 int			screenSize;		
@@ -174,7 +174,6 @@ menu_t*	currentMenu;
 // PROTOTYPES
 //
 void M_NewGame(int choice);
-void M_Episode(int choice);
 void M_ChooseSkill(int choice);
 void M_LoadGame(int choice);
 void M_SaveGame(int choice);
@@ -200,7 +199,6 @@ void M_DrawMainMenu(void);
 void M_DrawReadThis1(void);
 void M_DrawReadThis2(void);
 void M_DrawNewGame(void);
-void M_DrawEpisode(void);
 void M_DrawOptions(void);
 void M_DrawLoad(void);
 void M_DrawSave(void);
@@ -258,36 +256,6 @@ menu_t  MainDef =
 
 
 //
-// EPISODE SELECT
-//
-enum
-{
-    ep1,
-    ep2,
-    ep3,
-    ep4,
-    ep_end
-} episodes_e;
-
-menuitem_t EpisodeMenu[]=
-{
-    {1,"M_EPI1", M_Episode,'k'},
-    {1,"M_EPI2", M_Episode,'t'},
-    {1,"M_EPI3", M_Episode,'i'},
-    {1,"M_EPI4", M_Episode,'t'}
-};
-
-menu_t  EpiDef =
-{
-    ep_end,		// # of menu items
-    &MainDef,		// previous menu
-    EpisodeMenu,	// menuitem_t ->
-    M_DrawEpisode,	// drawing routine ->
-    48,63,              // x,y
-    ep1			// lastOn
-};
-
-//
 // NEW GAME
 //
 enum
@@ -312,7 +280,7 @@ menuitem_t NewGameMenu[]=
 menu_t  NewDef =
 {
     newg_end,		// # of menu items
-    &EpiDef,		// previous menu
+    &MainDef,		// previous menu
     NewGameMenu,	// menuitem_t ->
     M_DrawNewGame,	// drawing routine ->
     48,63,              // x,y
@@ -471,10 +439,7 @@ void M_ReadSaveStrings(void)
 	
     for (i = 0;i < load_end;i++)
     {
-	if (M_CheckParm("-cdrom"))
-	    sprintf(name,"c:\\doomdata\\"SAVEGAMENAME"%d.dsg",i);
-	else
-	    sprintf(name,SAVEGAMENAME"%d.dsg",i);
+	sprintf(name,SAVEGAMENAME"%d.dsg",i);
 
 	handle = open (name, O_RDONLY | 0, 0666);
 	if (handle == -1)
@@ -534,10 +499,7 @@ void M_LoadSelect(int choice)
 {
     char    name[256];
 	
-    if (M_CheckParm("-cdrom"))
-	sprintf(name,"c:\\doomdata\\"SAVEGAMENAME"%d.dsg",choice);
-    else
-	sprintf(name,SAVEGAMENAME"%d.dsg",choice);
+    sprintf(name,SAVEGAMENAME"%d.dsg",choice);
     G_LoadGame (name);
     M_ClearMenus ();
 }
@@ -693,20 +655,7 @@ void M_QuickLoad(void)
 void M_DrawReadThis1(void)
 {
     inhelpscreens = true;
-    switch ( gamemode )
-    {
-      case commercial:
-	V_DrawPatchDirect (0,0,0,W_CacheLumpName("HELP",PU_CACHE));
-	break;
-      case shareware:
-      case registered:
-      case retail:
-	V_DrawPatchDirect (0,0,0,W_CacheLumpName("HELP1",PU_CACHE));
-	break;
-      default:
-	break;
-    }
-    return;
+    V_DrawPatchDirect (0,0,0,W_CacheLumpName("HELP1",PU_CACHE));
 }
 
 
@@ -717,21 +666,7 @@ void M_DrawReadThis1(void)
 void M_DrawReadThis2(void)
 {
     inhelpscreens = true;
-    switch ( gamemode )
-    {
-      case retail:
-      case commercial:
-	// This hack keeps us from having to change menus.
-	V_DrawPatchDirect (0,0,0,W_CacheLumpName("CREDIT",PU_CACHE));
-	break;
-      case shareware:
-      case registered:
-	V_DrawPatchDirect (0,0,0,W_CacheLumpName("HELP2",PU_CACHE));
-	break;
-      default:
-	break;
-    }
-    return;
+    V_DrawPatchDirect (0,0,0,W_CacheLumpName("HELP2",PU_CACHE));
 }
 
 
@@ -758,30 +693,17 @@ void M_DrawNewGame(void)
 
 void M_NewGame(int choice)
 {
-	
-    if ( gamemode == commercial )
-	M_SetupNextMenu(&NewDef);
-    else
-	M_SetupNextMenu(&EpiDef);
+    // Only episode 1: go straight to skill select.
+    M_SetupNextMenu(&NewDef);
 }
 
-
-//
-//      M_Episode
-//
-int     epi;
-
-void M_DrawEpisode(void)
-{
-    V_DrawPatchDirect (54,38,0,W_CacheLumpName("M_EPISOD",PU_CACHE));
-}
 
 void M_VerifyNightmare(int ch)
 {
     if (ch != 'y')
 	return;
 		
-    G_DeferedInitNew(nightmare,epi+1,1);
+    G_DeferedInitNew(nightmare,1,1);
     M_ClearMenus ();
 }
 
@@ -793,31 +715,8 @@ void M_ChooseSkill(int choice)
 	return;
     }
 	
-    G_DeferedInitNew(choice,epi+1,1);
+    G_DeferedInitNew(choice,1,1);
     M_ClearMenus ();
-}
-
-void M_Episode(int choice)
-{
-    if ( (gamemode == shareware)
-	 && choice)
-    {
-	M_StartMessage(SWSTRING,NULL,false);
-	M_SetupNextMenu(&ReadDef1);
-	return;
-    }
-
-    // Yet another hack...
-    if ( (gamemode == registered)
-	 && (choice > 2))
-    {
-      fprintf( stderr,
-	       "M_Episode: 4th episode requires UltimateDOOM\n");
-      choice = 0;
-    }
-	 
-    epi = choice;
-    M_SetupNextMenu(&NewDef);
 }
 
 
@@ -1324,7 +1223,7 @@ boolean M_Responder (event_t* ev)
 	return true;
     }
 	
-    if (devparm && ch == KEY_F1)
+    if (ch == CFG_KEY_SCREENSHOT)
     {
 	G_ScreenShot ();
 	return true;
@@ -1349,12 +1248,7 @@ boolean M_Responder (event_t* ev)
 				
 	  case KEY_F1:            // Help key
 	    M_StartControlPanel ();
-
-	    if ( gamemode == retail )
-	      currentMenu = &ReadDef2;
-	    else
-	      currentMenu = &ReadDef1;
-	    
+	    currentMenu = &ReadDef1;
 	    itemOn = 0;
 	    return true;
 				
@@ -1638,37 +1532,5 @@ void M_Init (void)
     messageLastMenuActive = menuactive;
     quickSaveSlot = -1;
 
-    // Here we could catch other version dependencies,
-    //  like HELP1/2, and four episodes.
-
-  
-    switch ( gamemode )
-    {
-      case commercial:
-	// This is used because DOOM 2 had only one HELP
-        //  page. I use CREDIT as second page now, but
-	//  kept this hack for educational purposes.
-	MainMenu[readthis] = MainMenu[quitdoom];
-	MainDef.numitems--;
-	MainDef.y += 8;
-	NewDef.prevMenu = &MainDef;
-	ReadDef1.routine = M_DrawReadThis1;
-	ReadDef1.x = 330;
-	ReadDef1.y = 165;
-	ReadMenu1[0].routine = M_FinishReadThis;
-	break;
-      case shareware:
-	// Episode 2 and 3 are handled,
-	//  branching to an ad screen.
-      case registered:
-	// We need to remove the fourth episode.
-	EpiDef.numitems--;
-	break;
-      case retail:
-	// We are fine.
-      default:
-	break;
-    }
-    
 }
 

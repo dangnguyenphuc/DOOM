@@ -471,8 +471,7 @@ void AM_initVariables(void)
 
     m_w = FTOM(f_w);
     m_h = FTOM(f_h);
-	if (playeringame)
-   		plr = &player;
+    plr = &player;
     m_x = plr->mo->x - m_w/2;
     m_y = plr->mo->y - m_h/2;
     AM_changeWindowLoc();

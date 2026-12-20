@@ -19,7 +19,6 @@
 //
 // DESCRIPTION:
 //	Main loop menu stuff.
-//	Default Config File.
 //	PCX Screenshots.
 //
 //-----------------------------------------------------------------------------
@@ -39,7 +38,6 @@
 #include "z_zone.h"
 
 #include "m_swap.h"
-#include "m_argv.h"
 
 #include "w_wad.h"
 
@@ -158,182 +156,6 @@ M_ReadFile
 		
     *buffer = buf;
     return length;
-}
-
-
-//
-// DEFAULTS
-//
-int		usemouse;
-int		usejoystick;
-
-extern int	key_right;
-extern int	key_left;
-extern int	key_up;
-extern int	key_down;
-
-extern int	key_strafeleft;
-extern int	key_straferight;
-
-extern int	key_fire;
-extern int	key_use;
-extern int	key_strafe;
-extern int	key_speed;
-
-extern int	mousebfire;
-extern int	mousebstrafe;
-extern int	mousebforward;
-
-extern int	joybfire;
-extern int	joybstrafe;
-extern int	joybuse;
-extern int	joybspeed;
-
-extern int	viewwidth;
-extern int	viewheight;
-
-extern int	mouseSensitivity;
-extern int	showMessages;
-
-extern int	detailLevel;
-
-extern int	screenblocks;
-
-extern int	showMessages;
-
-
-
-typedef struct
-{
-    char*	name;
-    int*	location;
-    int		defaultvalue;
-    int		scantranslate;		// PC scan code hack
-    int		untranslated;		// lousy hack
-} default_t;
-
-default_t	defaults[] =
-{
-    {"mouse_sensitivity",&mouseSensitivity, 5},
-    {"show_messages",&showMessages, 1},
-    
-
-#ifdef NORMALUNIX
-    {"key_right",&key_right, KEY_RIGHTARROW},
-    {"key_left",&key_left, KEY_LEFTARROW},
-    {"key_up",&key_up, KEY_UPARROW},
-    {"key_down",&key_down, KEY_DOWNARROW},
-    {"key_strafeleft",&key_strafeleft, ','},
-    {"key_straferight",&key_straferight, '.'},
-
-    {"key_fire",&key_fire, KEY_RCTRL},
-    {"key_use",&key_use, ' '},
-    {"key_strafe",&key_strafe, KEY_RALT},
-    {"key_speed",&key_speed, KEY_RSHIFT},
-    
-#endif
-
-    {"use_mouse",&usemouse, 1},
-    {"mouseb_fire",&mousebfire,0},
-    {"mouseb_strafe",&mousebstrafe,1},
-    {"mouseb_forward",&mousebforward,2},
-
-    {"use_joystick",&usejoystick, 0},
-    {"joyb_fire",&joybfire,0},
-    {"joyb_strafe",&joybstrafe,1},
-    {"joyb_use",&joybuse,3},
-    {"joyb_speed",&joybspeed,2},
-
-    {"screenblocks",&screenblocks, 9},
-    {"detaillevel",&detailLevel, 0},
-
-
-
-    {"usegamma",&usegamma, 0},
-
-};
-
-int	numdefaults;
-char*	defaultfile;
-
-
-//
-// M_SaveDefaults
-//
-void M_SaveDefaults (void)
-{
-    int		i;
-    int		v;
-    FILE*	f;
-	
-    f = fopen (defaultfile, "w");
-    if (!f)
-	return; // can't write the file, but don't complain
-		
-    for (i=0 ; i<numdefaults ; i++)
-    {
-	v = *defaults[i].location;
-	fprintf (f,"%s\t\t%i\n",defaults[i].name,v);
-    }
-	
-    fclose (f);
-}
-
-
-//
-// M_LoadDefaults
-//
-extern byte	scantokey[128];
-
-void M_LoadDefaults (void)
-{
-    int		i;
-    FILE*	f;
-    char	def[80];
-    char	strparm[100];
-    int		parm;
-    
-    // set everything to base values
-    numdefaults = sizeof(defaults)/sizeof(defaults[0]);
-    for (i=0 ; i<numdefaults ; i++)
-	*defaults[i].location = defaults[i].defaultvalue;
-    
-    // check for a custom default file
-    i = M_CheckParm ("-config");
-    if (i && i<myargc-1)
-    {
-	defaultfile = myargv[i+1];
-	printf ("	default file: %s\n",defaultfile);
-    }
-    else
-	defaultfile = basedefault;
-    
-    // read the file in, overriding any set defaults
-    f = fopen (defaultfile, "r");
-    if (f)
-    {
-	while (!feof(f))
-	{
-	    if (fscanf (f, "%79s %[^\n]\n", def, strparm) == 2)
-	    {
-		// All defaults are integers; skip old string entries.
-		if (strparm[0] == '"')
-		    continue;
-		else if (strparm[0] == '0' && strparm[1] == 'x')
-		    sscanf(strparm+2, "%x", &parm);
-		else
-		    sscanf(strparm, "%i", &parm);
-		for (i=0 ; i<numdefaults ; i++)
-		    if (!strcmp(def, defaults[i].name))
-		    {
-			*defaults[i].location = parm;
-			break;
-		    }
-	    }
-	}
-		
-	fclose (f);
-    }
 }
 
 

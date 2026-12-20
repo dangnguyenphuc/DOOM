@@ -33,20 +33,13 @@
 
 
 
-#define MAXWADFILES             20
-extern char*		wadfiles[MAXWADFILES];
-
-void D_AddFile (char *file);
-
-
-
 //
 // D_DoomMain()
-// Not a globally visible function, just included for source reference,
-// calls all startup code, parses command line options.
-// If not overrided by user input, calls N_AdvanceDemo.
+// Calls all startup code, then starts the game at
+// CFG_START_MAP (doomconfig.h), or the map given with "-warp N".
+// Never returns.
 //
-void D_DoomMain (void);
+void D_DoomMain (int argc, char** argv);
 
 // Called by IO functions when input is detected.
 void D_PostEvent (event_t* ev);

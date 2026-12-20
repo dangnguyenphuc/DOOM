@@ -30,7 +30,6 @@
 
 #include "z_zone.h"
 #include "f_finale.h"
-#include "m_argv.h"
 #include "m_misc.h"
 #include "m_menu.h"
 #include "m_random.h"
@@ -64,6 +63,7 @@
 
 
 #include "g_game.h"
+#include "doomconfig.h"
 
 
 #define SAVEGAMESIZE	(0x2c000 * (sizeof(void *) / 4))
@@ -100,7 +100,6 @@ boolean         usergame;               // ok to save / end game
  
 boolean         viewactive; 
 
-boolean         playeringame = true; 
 player_t        player; 
 ticcmd_t        localcmd;               // built from input, consumed by G_Ticker 
  
@@ -117,30 +116,8 @@ byte*		savebuffer;
  
  
 // 
-// controls (have defaults) 
+// controls: see doomconfig.h
 // 
-int             key_right;
-int		key_left;
-
-int		key_up;
-int		key_down; 
-int             key_strafeleft;
-int		key_straferight; 
-int             key_fire;
-int		key_use;
-int		key_strafe;
-int		key_speed; 
- 
-int             mousebfire; 
-int             mousebstrafe; 
-int             mousebforward; 
- 
-int             joybfire; 
-int             joybstrafe; 
-int             joybuse; 
-int             joybspeed; 
- 
- 
  
 #define MAXPLMOVE		(forwardmove[1]) 
  
@@ -169,17 +146,10 @@ int             dclicktime2;
 int		dclickstate2;
 int		dclicks2;
 
-// joystick values are repeated 
-int             joyxmove;
-int		joyymove;
-boolean         joyarray[5]; 
-boolean*	joybuttons = &joyarray[1];		// allow [-1] 
- 
 int		savegameslot; 
 char		savedescription[32]; 
  
  
-void*		statcopy;				// for statistics driver
  
  
  
@@ -204,18 +174,15 @@ void G_BuildTiccmd (ticcmd_t* cmd)
     memcpy (cmd,base,sizeof(*cmd)); 
 
  
-    strafe = gamekeydown[key_strafe] || mousebuttons[mousebstrafe] 
-	|| joybuttons[joybstrafe]; 
-    speed = gamekeydown[key_speed] || joybuttons[joybspeed];
+    strafe = gamekeydown[CFG_KEY_STRAFE] || mousebuttons[CFG_MOUSEB_STRAFE]; 
+    speed = gamekeydown[CFG_KEY_SPEED];
  
     forward = side = 0;
     
     // use two stage accelerative turning
-    // on the keyboard and joystick
-    if (joyxmove < 0
-	|| joyxmove > 0  
-	|| gamekeydown[key_right]
-	|| gamekeydown[key_left]) 
+    // on the keyboard
+    if (gamekeydown[CFG_KEY_RIGHT]
+	|| gamekeydown[CFG_KEY_LEFT]) 
 	turnheld++; 
     else 
 	turnheld = 0; 
@@ -228,59 +195,45 @@ void G_BuildTiccmd (ticcmd_t* cmd)
     // let movement keys cancel each other out
     if (strafe) 
     { 
-	if (gamekeydown[key_right]) 
+	if (gamekeydown[CFG_KEY_RIGHT]) 
 	{
 	    // fprintf(stderr, "strafe right\n");
 	    side += sidemove[speed]; 
 	}
-	if (gamekeydown[key_left]) 
+	if (gamekeydown[CFG_KEY_LEFT]) 
 	{
 	    //	fprintf(stderr, "strafe left\n");
 	    side -= sidemove[speed]; 
 	}
-	if (joyxmove > 0) 
-	    side += sidemove[speed]; 
-	if (joyxmove < 0) 
-	    side -= sidemove[speed]; 
- 
     } 
     else 
     { 
-	if (gamekeydown[key_right]) 
+	if (gamekeydown[CFG_KEY_RIGHT]) 
 	    cmd->angleturn -= angleturn[tspeed]; 
-	if (gamekeydown[key_left]) 
-	    cmd->angleturn += angleturn[tspeed]; 
-	if (joyxmove > 0) 
-	    cmd->angleturn -= angleturn[tspeed]; 
-	if (joyxmove < 0) 
+	if (gamekeydown[CFG_KEY_LEFT]) 
 	    cmd->angleturn += angleturn[tspeed]; 
     } 
  
-    if (gamekeydown[key_up]) 
+    if (gamekeydown[CFG_KEY_UP]) 
     {
 	// fprintf(stderr, "up\n");
 	forward += forwardmove[speed]; 
     }
-    if (gamekeydown[key_down]) 
+    if (gamekeydown[CFG_KEY_DOWN]) 
     {
 	// fprintf(stderr, "down\n");
 	forward -= forwardmove[speed]; 
     }
-    if (joyymove < 0) 
-	forward += forwardmove[speed]; 
-    if (joyymove > 0) 
-	forward -= forwardmove[speed]; 
-    if (gamekeydown[key_straferight]) 
+    if (gamekeydown[CFG_KEY_STRAFERIGHT]) 
 	side += sidemove[speed]; 
-    if (gamekeydown[key_strafeleft]) 
+    if (gamekeydown[CFG_KEY_STRAFELEFT]) 
 	side -= sidemove[speed];
     
     // buttons
-    if (gamekeydown[key_fire] || mousebuttons[mousebfire] 
-	|| joybuttons[joybfire]) 
+    if (gamekeydown[CFG_KEY_FIRE] || mousebuttons[CFG_MOUSEB_FIRE]) 
 	cmd->buttons |= BT_ATTACK; 
  
-    if (gamekeydown[key_use] || joybuttons[joybuse] ) 
+    if (gamekeydown[CFG_KEY_USE]) 
     { 
 	cmd->buttons |= BT_USE;
 	// clear double clicks if hit use button 
@@ -297,13 +250,13 @@ void G_BuildTiccmd (ticcmd_t* cmd)
 	}
     
     // mouse
-    if (mousebuttons[mousebforward]) 
+    if (mousebuttons[CFG_MOUSEB_FORWARD]) 
 	forward += forwardmove[speed];
     
     // forward double click
-    if (mousebuttons[mousebforward] != dclickstate && dclicktime > 1 ) 
+    if (mousebuttons[CFG_MOUSEB_FORWARD] != dclickstate && dclicktime > 1 ) 
     { 
-	dclickstate = mousebuttons[mousebforward]; 
+	dclickstate = mousebuttons[CFG_MOUSEB_FORWARD]; 
 	if (dclickstate) 
 	    dclicks++; 
 	if (dclicks == 2) 
@@ -325,9 +278,7 @@ void G_BuildTiccmd (ticcmd_t* cmd)
     }
     
     // strafe double click
-    bstrafe =
-	mousebuttons[mousebstrafe] 
-	|| joybuttons[joybstrafe]; 
+    bstrafe = mousebuttons[CFG_MOUSEB_STRAFE]; 
     if (bstrafe != dclickstate2 && dclicktime2 > 1 ) 
     { 
 	dclickstate2 = bstrafe; 
@@ -401,18 +352,6 @@ void G_DoLoadLevel (void)
     //  setting one.
     skyflatnum = R_FlatNumForName ( SKYFLATNAME );
 
-    // DOOM determines the sky texture to be used
-    // depending on the current episode, and the game version.
-    if (gamemode == commercial)
-    {
-	skytexture = R_TextureNumForName ("SKY3");
-	if (gamemap < 12)
-	    skytexture = R_TextureNumForName ("SKY1");
-	else
-	    if (gamemap < 21)
-		skytexture = R_TextureNumForName ("SKY2");
-    }
-
     levelstarttic = gametic;        // for time calculation
     
     if (wipegamestate == GS_LEVEL) 
@@ -421,8 +360,8 @@ void G_DoLoadLevel (void)
     gamestate = GS_LEVEL; 
 
 
-	if (playeringame && player.playerstate == PST_DEAD) 
-	    player.playerstate = PST_REBORN;
+    if (player.playerstate == PST_DEAD) 
+	player.playerstate = PST_REBORN;
 		 
     P_SetupLevel (gameepisode, gamemap, 0, gameskill);    
     gameaction = ga_nothing; 
@@ -430,11 +369,9 @@ void G_DoLoadLevel (void)
     
     // clear cmd building stuff
     memset (gamekeydown, 0, sizeof(gamekeydown)); 
-    joyxmove = joyymove = 0; 
     mousex = mousey = 0; 
     sendpause = sendsave = paused = false; 
     memset (mousearray, 0, sizeof(mousearray)); 
-    memset (joyarray, 0, sizeof(joyarray)); 
 } 
  
  
@@ -448,8 +385,7 @@ boolean G_Responder (event_t* ev)
     if (gameaction == ga_nothing && gamestate == GS_DEMOSCREEN) 
     { 
 	if (ev->type == ev_keydown ||  
-	    (ev->type == ev_mouse && ev->data1) || 
-	    (ev->type == ev_joystick && ev->data1) ) 
+	    (ev->type == ev_mouse && ev->data1) ) 
 	{ 
 	    M_StartControlPanel (); 
 	    return true; 
@@ -498,15 +434,6 @@ boolean G_Responder (event_t* ev)
 	mousey = ev->data3*(mouseSensitivity+5)/10; 
 	return true;    // eat events 
  
-      case ev_joystick: 
-	joybuttons[0] = ev->data1 & 1; 
-	joybuttons[1] = ev->data1 & 2; 
-	joybuttons[2] = ev->data1 & 4; 
-	joybuttons[3] = ev->data1 & 8; 
-	joyxmove = ev->data2; 
-	joyymove = ev->data3; 
-	return true;    // eat events 
- 
       default: 
 	break; 
     } 
@@ -525,8 +452,8 @@ void G_Ticker (void)
     ticcmd_t*	cmd;
     
     // do player reborns if needed
-	if (playeringame && player.playerstate == PST_REBORN) 
-	    G_DoReborn ();
+    if (player.playerstate == PST_REBORN) 
+	G_DoReborn ();
     
     // do things to change the game state
     while (gameaction != ga_nothing) 
@@ -564,15 +491,10 @@ void G_Ticker (void)
     }
     
     // get the command for this tic
-	if (playeringame) 
-	{ 
-	    cmd = &player.cmd; 
- 
-	    memcpy (cmd, &localcmd, sizeof(ticcmd_t));
-	}
+    cmd = &player.cmd; 
+    memcpy (cmd, &localcmd, sizeof(ticcmd_t));
     
     // check for special buttons
-	if (playeringame) 
 	{ 
 	    if (player.cmd.buttons & BT_SPECIAL) 
 	    { 
@@ -693,23 +615,11 @@ void G_ScreenShot (void)
  
 
 
-// DOOM Par Times
-int pars[4][10] = 
+// DOOM Par Times, E1M1..E1M9 (index 0 unused)
+static const int pars[10] = 
 { 
-    {0}, 
-    {0,30,75,120,90,165,180,180,30,165}, 
-    {0,90,90,90,120,90,360,240,30,170}, 
-    {0,90,45,90,150,90,90,165,30,135} 
+    0,30,75,120,90,165,180,180,30,165
 }; 
-
-// DOOM II Par Times
-int cpars[32] =
-{
-    30,90,120,120,90,150,120,120,270,90,	//  1-10
-    210,150,150,150,210,150,420,150,210,150,	// 11-20
-    240,150,180,150,150,300,330,420,300,180,	// 21-30
-    120,30					// 31-32
-};
  
 
 //
@@ -727,12 +637,7 @@ void G_ExitLevel (void)
 // Here's for the german edition.
 void G_SecretExitLevel (void) 
 { 
-    // IF NO WOLF3D LEVELS, NO SECRET EXIT!
-    if ( (gamemode == commercial)
-      && (W_CheckNumForName("map31")<0))
-	secretexit = false;
-    else
-	secretexit = true; 
+    secretexit = true; 
     gameaction = ga_completed; 
 } 
  
@@ -741,98 +646,37 @@ void G_DoCompleted (void)
 	 
     gameaction = ga_nothing; 
  
-	if (playeringame) 
-	    G_PlayerFinishLevel ();        // take away cards and stuff 
+    G_PlayerFinishLevel ();        // take away cards and stuff 
 	 
     if (automapactive) 
 	AM_Stop (); 
 	
-    if ( gamemode != commercial)
-	switch(gamemap)
-	{
-	  case 8:
-	    gameaction = ga_victory;
-	    return;
-	  case 9:
-		player.didsecret = true; 
-	    break;
-	}
-		
-//#if 0  Hmmm - why?
-    if ( (gamemap == 8)
-	 && (gamemode != commercial) ) 
+    if (gamemap == 8)
     {
-	// victory 
-	gameaction = ga_victory; 
-	return; 
-    } 
-	 
-    if ( (gamemap == 9)
-	 && (gamemode != commercial) ) 
-    {
-	// exit secret level 
-	    player.didsecret = true; 
-    } 
-//#endif
-    
+	// E1M8 done: end of the episode
+	gameaction = ga_victory;
+	return;
+    }
+    if (gamemap == 9)
+	player.didsecret = true;	// exit secret level
 	 
     wminfo.didsecret = player.didsecret; 
-    wminfo.epsd = gameepisode -1; 
+    wminfo.epsd = 0; 
     wminfo.last = gamemap -1;
     
     // wminfo.next is 0 biased, unlike gamemap
-    if ( gamemode == commercial)
-    {
-	if (secretexit)
-	    switch(gamemap)
-	    {
-	      case 15: wminfo.next = 30; break;
-	      case 31: wminfo.next = 31; break;
-	    }
-	else
-	    switch(gamemap)
-	    {
-	      case 31:
-	      case 32: wminfo.next = 15; break;
-	      default: wminfo.next = gamemap;
-	    }
-    }
-    else
-    {
-	if (secretexit) 
-	    wminfo.next = 8; 	// go to secret level 
-	else if (gamemap == 9) 
-	{
-	    // returning from secret level 
-	    switch (gameepisode) 
-	    { 
-	      case 1: 
-		wminfo.next = 3; 
-		break; 
-	      case 2: 
-		wminfo.next = 5; 
-		break; 
-	      case 3: 
-		wminfo.next = 6; 
-		break; 
-	      case 4:
-		wminfo.next = 2;
-		break;
-	    }                
-	} 
-	else 
-	    wminfo.next = gamemap;          // go to next level 
-    }
+    if (secretexit) 
+	wminfo.next = 8; 	// go to secret level E1M9
+    else if (gamemap == 9) 
+	wminfo.next = 3;	// back from the secret level to E1M4
+    else 
+	wminfo.next = gamemap;          // go to next level 
 		 
     wminfo.maxkills = totalkills; 
     wminfo.maxitems = totalitems; 
     wminfo.maxsecret = totalsecret; 
-    if ( gamemode == commercial )
-	wminfo.partime = 35*cpars[gamemap-1]; 
-    else
-	wminfo.partime = 35*pars[gameepisode][gamemap]; 
+    wminfo.partime = 35*pars[gamemap]; 
  
-    wminfo.plyr.in = playeringame; 
     wminfo.plyr.skills = player.killcount; 
     wminfo.plyr.sitems = player.itemcount; 
     wminfo.plyr.ssecret = player.secretcount; 
@@ -841,9 +685,6 @@ void G_DoCompleted (void)
     gamestate = GS_INTERMISSION; 
     viewactive = false; 
     automapactive = false; 
- 
-    if (statcopy)
-	memcpy (statcopy, &wminfo, sizeof(wminfo));
 	
     WI_Start (&wminfo); 
 } 
@@ -858,23 +699,6 @@ void G_WorldDone (void)
 
     if (secretexit) 
 	player.didsecret = true; 
-
-    if ( gamemode == commercial )
-    {
-	switch (gamemap)
-	{
-	  case 15:
-	  case 31:
-	    if (!secretexit)
-		break;
-	  case 6:
-	  case 11:
-	  case 20:
-	  case 30:
-	    F_StartFinale ();
-	    break;
-	}
-    }
 } 
  
 void G_DoWorldDone (void) 
@@ -978,10 +802,7 @@ void G_DoSaveGame (void)
     char*	description; 
     int		length; 
 	
-    if (M_CheckParm("-cdrom"))
-	sprintf(name,"c:\\doomdata\\"SAVEGAMENAME"%d.dsg",savegameslot);
-    else
-	sprintf (name,SAVEGAMENAME"%d.dsg",savegameslot); 
+    sprintf (name,SAVEGAMENAME"%d.dsg",savegameslot); 
     description = savedescription; 
 	 
     save_p = savebuffer = screens[1]+0x4000; 
@@ -1044,10 +865,6 @@ G_DeferedInitNew
 
 void G_DoNewGame (void) 
 {
-    playeringame = true;
-    respawnparm = false;
-    fastparm = false;
-    nomonsters = false;
     G_InitNew (d_skill, d_episode, d_map); 
     gameaction = ga_nothing; 
 } 
@@ -1072,45 +889,22 @@ G_InitNew
 	skill = sk_nightmare;
 
 
-    // This was quite messy with SPECIAL and commented parts.
-    // Supposedly hacks to make the latest edition work.
-    // It might not work properly.
-    if (episode < 1)
-      episode = 1; 
+    // Shareware: episode 1 only, maps 1-9.
+    episode = 1;
 
-    if ( gamemode == retail )
-    {
-      if (episode > 4)
-	episode = 4;
-    }
-    else if ( gamemode == shareware )
-    {
-      if (episode > 1) 
-	   episode = 1;	// only start episode 1 on shareware
-    }  
-    else
-    {
-      if (episode > 3)
-	episode = 3;
-    }
-    
-
-  
     if (map < 1) 
 	map = 1;
-    
-    if ( (map > 9)
-	 && ( gamemode != commercial) )
-      map = 9; 
+    if (map > 9)
+	map = 9; 
 		 
     M_ClearRandom (); 
 	 
-    if (skill == sk_nightmare || respawnparm )
+    if (skill == sk_nightmare)
 	respawnmonsters = true;
     else
 	respawnmonsters = false;
 		
-    if (fastparm || (skill == sk_nightmare && gameskill != sk_nightmare) )
+    if (skill == sk_nightmare && gameskill != sk_nightmare)
     { 
 	for (i=S_SARG_RUN1 ; i<=S_SARG_PAIN2 ; i++) 
 	    states[i].tics >>= 1; 
@@ -1139,32 +933,8 @@ G_InitNew
  
     viewactive = true;
     
-    // set the sky map for the episode
-    if ( gamemode == commercial)
-    {
-	skytexture = R_TextureNumForName ("SKY3");
-	if (gamemap < 12)
-	    skytexture = R_TextureNumForName ("SKY1");
-	else
-	    if (gamemap < 21)
-		skytexture = R_TextureNumForName ("SKY2");
-    }
-    else
-	switch (episode) 
-	{ 
-	  case 1: 
-	    skytexture = R_TextureNumForName ("SKY1"); 
-	    break; 
-	  case 2: 
-	    skytexture = R_TextureNumForName ("SKY2"); 
-	    break; 
-	  case 3: 
-	    skytexture = R_TextureNumForName ("SKY3"); 
-	    break; 
-	  case 4:	// Special Edition sky
-	    skytexture = R_TextureNumForName ("SKY4");
-	    break;
-	} 
+    // episode 1 sky
+    skytexture = R_TextureNumForName ("SKY1"); 
  
     G_DoLoadLevel (); 
 } 

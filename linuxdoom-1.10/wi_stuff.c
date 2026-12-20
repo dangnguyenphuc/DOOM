@@ -51,13 +51,7 @@
 //
 
 
-//
-// Different vetween registered DOOM (1994) and
-//  Ultimate DOOM - Final edition (retail, 1995?).
-// This is supposedly ignored for commercial
-//  release (aka DOOM II), which had 34 maps
-//  in one episode. So there.
-#define NUMEPISODES	4
+// Shareware: one episode of nine maps.
 #define NUMMAPS		9
 
 
@@ -149,56 +143,27 @@ typedef struct
 } anim_t;
 
 
-static point_t lnodes[NUMEPISODES][NUMMAPS] =
+// Episode 1 world map: where each level is drawn.
+static point_t lnodes[NUMMAPS] =
 {
-    // Episode 0 World Map
-    {
-	{ 185, 164 },	// location of level 0 (CJ)
-	{ 148, 143 },	// location of level 1 (CJ)
-	{ 69, 122 },	// location of level 2 (CJ)
-	{ 209, 102 },	// location of level 3 (CJ)
-	{ 116, 89 },	// location of level 4 (CJ)
-	{ 166, 55 },	// location of level 5 (CJ)
-	{ 71, 56 },	// location of level 6 (CJ)
-	{ 135, 29 },	// location of level 7 (CJ)
-	{ 71, 24 }	// location of level 8 (CJ)
-    },
-
-    // Episode 1 World Map should go here
-    {
-	{ 254, 25 },	// location of level 0 (CJ)
-	{ 97, 50 },	// location of level 1 (CJ)
-	{ 188, 64 },	// location of level 2 (CJ)
-	{ 128, 78 },	// location of level 3 (CJ)
-	{ 214, 92 },	// location of level 4 (CJ)
-	{ 133, 130 },	// location of level 5 (CJ)
-	{ 208, 136 },	// location of level 6 (CJ)
-	{ 148, 140 },	// location of level 7 (CJ)
-	{ 235, 158 }	// location of level 8 (CJ)
-    },
-
-    // Episode 2 World Map should go here
-    {
-	{ 156, 168 },	// location of level 0 (CJ)
-	{ 48, 154 },	// location of level 1 (CJ)
-	{ 174, 95 },	// location of level 2 (CJ)
-	{ 265, 75 },	// location of level 3 (CJ)
-	{ 130, 48 },	// location of level 4 (CJ)
-	{ 279, 23 },	// location of level 5 (CJ)
-	{ 198, 48 },	// location of level 6 (CJ)
-	{ 140, 25 },	// location of level 7 (CJ)
-	{ 281, 136 }	// location of level 8 (CJ)
-    }
-
+    { 185, 164 },	// location of level 0 (CJ)
+    { 148, 143 },	// location of level 1 (CJ)
+    { 69, 122 },	// location of level 2 (CJ)
+    { 209, 102 },	// location of level 3 (CJ)
+    { 116, 89 },	// location of level 4 (CJ)
+    { 166, 55 },	// location of level 5 (CJ)
+    { 71, 56 },		// location of level 6 (CJ)
+    { 135, 29 },	// location of level 7 (CJ)
+    { 71, 24 }		// location of level 8 (CJ)
 };
 
 
 //
-// Animation locations for episode 0 (1).
+// Animation locations for episode 1.
 // Using patches saves a lot of space,
 //  as they replace 320x200 full screen frames.
 //
-static anim_t epsd0animinfo[] =
+static anim_t anims[] =
 {
     { ANIM_ALWAYS, TICRATE/3, 3, { 224, 104 } },
     { ANIM_ALWAYS, TICRATE/3, 3, { 184, 160 } },
@@ -212,42 +177,7 @@ static anim_t epsd0animinfo[] =
     { ANIM_ALWAYS, TICRATE/3, 3, { 64, 24 } }
 };
 
-static anim_t epsd1animinfo[] =
-{
-    { ANIM_LEVEL, TICRATE/3, 1, { 128, 136 }, 1 },
-    { ANIM_LEVEL, TICRATE/3, 1, { 128, 136 }, 2 },
-    { ANIM_LEVEL, TICRATE/3, 1, { 128, 136 }, 3 },
-    { ANIM_LEVEL, TICRATE/3, 1, { 128, 136 }, 4 },
-    { ANIM_LEVEL, TICRATE/3, 1, { 128, 136 }, 5 },
-    { ANIM_LEVEL, TICRATE/3, 1, { 128, 136 }, 6 },
-    { ANIM_LEVEL, TICRATE/3, 1, { 128, 136 }, 7 },
-    { ANIM_LEVEL, TICRATE/3, 3, { 192, 144 }, 8 },
-    { ANIM_LEVEL, TICRATE/3, 1, { 128, 136 }, 8 }
-};
-
-static anim_t epsd2animinfo[] =
-{
-    { ANIM_ALWAYS, TICRATE/3, 3, { 104, 168 } },
-    { ANIM_ALWAYS, TICRATE/3, 3, { 40, 136 } },
-    { ANIM_ALWAYS, TICRATE/3, 3, { 160, 96 } },
-    { ANIM_ALWAYS, TICRATE/3, 3, { 104, 80 } },
-    { ANIM_ALWAYS, TICRATE/3, 3, { 120, 32 } },
-    { ANIM_ALWAYS, TICRATE/4, 3, { 40, 0 } }
-};
-
-static int NUMANIMS[NUMEPISODES] =
-{
-    sizeof(epsd0animinfo)/sizeof(anim_t),
-    sizeof(epsd1animinfo)/sizeof(anim_t),
-    sizeof(epsd2animinfo)/sizeof(anim_t)
-};
-
-static anim_t *anims[NUMEPISODES] =
-{
-    epsd0animinfo,
-    epsd1animinfo,
-    epsd2animinfo
-};
+#define NUMANIMS	((int)(sizeof(anims)/sizeof(anims[0])))
 
 
 //
@@ -301,9 +231,6 @@ static int		cnt_secret;
 static int		cnt_time;
 static int		cnt_par;
 static int		cnt_pause;
-
-// # of commercial levels
-static int		NUMCMAPS; 
 
 
 //
@@ -426,8 +353,8 @@ WI_drawOnLnode
     i = 0;
     do
     {
-	left = lnodes[wbs->epsd][n].x - SHORT(c[i]->leftoffset);
-	top = lnodes[wbs->epsd][n].y - SHORT(c[i]->topoffset);
+	left = lnodes[n].x - SHORT(c[i]->leftoffset);
+	top = lnodes[n].y - SHORT(c[i]->topoffset);
 	right = left + SHORT(c[i]->width);
 	bottom = top + SHORT(c[i]->height);
 
@@ -446,7 +373,7 @@ WI_drawOnLnode
 
     if (fits && i<2)
     {
-	V_DrawPatch(lnodes[wbs->epsd][n].x, lnodes[wbs->epsd][n].y,
+	V_DrawPatch(lnodes[n].x, lnodes[n].y,
 		    FB, c[i]);
     }
     else
@@ -463,15 +390,9 @@ void WI_initAnimatedBack(void)
     int		i;
     anim_t*	a;
 
-    if (gamemode == commercial)
-	return;
-
-    if (wbs->epsd > 2)
-	return;
-
-    for (i=0;i<NUMANIMS[wbs->epsd];i++)
+    for (i=0;i<NUMANIMS;i++)
     {
-	a = &anims[wbs->epsd][i];
+	a = &anims[i];
 
 	// init variables
 	a->ctr = -1;
@@ -492,15 +413,9 @@ void WI_updateAnimatedBack(void)
     int		i;
     anim_t*	a;
 
-    if (gamemode == commercial)
-	return;
-
-    if (wbs->epsd > 2)
-	return;
-
-    for (i=0;i<NUMANIMS[wbs->epsd];i++)
+    for (i=0;i<NUMANIMS;i++)
     {
-	a = &anims[wbs->epsd][i];
+	a = &anims[i];
 
 	if (bcnt == a->nexttic)
 	{
@@ -543,15 +458,9 @@ void WI_drawAnimatedBack(void)
     int			i;
     anim_t*		a;
 
-    if (gamemode == commercial)
-	return;
-
-    if (wbs->epsd > 2)
-	return;
-
-    for (i=0 ; i<NUMANIMS[wbs->epsd] ; i++)
+    for (i=0 ; i<NUMANIMS ; i++)
     {
-	a = &anims[wbs->epsd][i];
+	a = &anims[i];
 
 	if (a->ctr >= 0)
 	    V_DrawPatch(a->loc.x, a->loc.y, FB, a->p[a->ctr]);
@@ -737,33 +646,22 @@ void WI_drawShowNextLoc(void)
     // draw animated background
     WI_drawAnimatedBack(); 
 
-    if ( gamemode != commercial)
-    {
-  	if (wbs->epsd > 2)
-	{
-	    WI_drawEL();
-	    return;
-	}
-	
-	last = (wbs->last == 8) ? wbs->next - 1 : wbs->last;
+    last = (wbs->last == 8) ? wbs->next - 1 : wbs->last;
 
-	// draw a splat on taken cities.
-	for (i=0 ; i<=last ; i++)
-	    WI_drawOnLnode(i, &splat);
+    // draw a splat on taken cities.
+    for (i=0 ; i<=last ; i++)
+	WI_drawOnLnode(i, &splat);
 
-	// splat the secret level?
-	if (wbs->didsecret)
-	    WI_drawOnLnode(8, &splat);
+    // splat the secret level?
+    if (wbs->didsecret)
+	WI_drawOnLnode(8, &splat);
 
-	// draw flashing ptr
-	if (snl_pointeron)
-	    WI_drawOnLnode(wbs->next, yah); 
-    }
+    // draw flashing ptr
+    if (snl_pointeron)
+	WI_drawOnLnode(wbs->next, yah); 
 
     // draws which level you are entering..
-    if ( (gamemode != commercial)
-	 || wbs->next != 30)
-	WI_drawEL();  
+    WI_drawEL();  
 
 }
 
@@ -857,12 +755,7 @@ void WI_updateStats(void)
     else if (sp_state == 10)
     {
 	if (acceleratestage)
-	{
-	    if (gamemode == commercial)
-		WI_initNoState();
-	    else
-		WI_initShowNextLoc();
-	}
+	    WI_initShowNextLoc();
     }
     else if (sp_state & 1)
     {
@@ -901,35 +794,29 @@ void WI_drawStats(void)
     V_DrawPatch(SP_TIMEX, SP_TIMEY, FB, time);
     WI_drawTime(SCREENWIDTH/2 - SP_TIMEX, SP_TIMEY, cnt_time);
 
-    if (wbs->epsd < 3)
-    {
-	V_DrawPatch(SCREENWIDTH/2 + SP_TIMEX, SP_TIMEY, FB, par);
-	WI_drawTime(SCREENWIDTH - SP_TIMEX, SP_TIMEY, cnt_par);
-    }
+    V_DrawPatch(SCREENWIDTH/2 + SP_TIMEX, SP_TIMEY, FB, par);
+    WI_drawTime(SCREENWIDTH - SP_TIMEX, SP_TIMEY, cnt_par);
 
 }
 
 void WI_checkForAccelerate(void)
 {
-	if (playeringame)
-	{
-	    if (player.cmd.buttons & BT_ATTACK)
-	    {
-		if (!player.attackdown)
-		    acceleratestage = 1;
-		player.attackdown = true;
-	    }
-	    else
-		player.attackdown = false;
-	    if (player.cmd.buttons & BT_USE)
-	    {
-		if (!player.usedown)
-		    acceleratestage = 1;
-		player.usedown = true;
-	    }
-	    else
-		player.usedown = false;
-	}
+    if (player.cmd.buttons & BT_ATTACK)
+    {
+	if (!player.attackdown)
+	    acceleratestage = 1;
+	player.attackdown = true;
+    }
+    else
+	player.attackdown = false;
+    if (player.cmd.buttons & BT_USE)
+    {
+	if (!player.usedown)
+	    acceleratestage = 1;
+	player.usedown = true;
+    }
+    else
+	player.usedown = false;
 }
 
 
@@ -966,84 +853,35 @@ void WI_loadData(void)
     char	name[40];
     anim_t*	a;
 
-    if (gamemode == commercial)
-	strcpy(name, "INTERPIC");
-    else 
-	sprintf(name, "WIMAP%d", wbs->epsd);
-    
-    if ( gamemode == retail )
-    {
-      if (wbs->epsd == 3)
-	strcpy(name,"INTERPIC");
-    }
-
-    // background
-    bg = W_CacheLumpName(name, PU_CACHE);    
+    // background: episode 1 world map
+    bg = W_CacheLumpName("WIMAP0", PU_CACHE);    
     V_DrawPatch(0, 0, 1, bg);
 
-
-    // UNUSED unsigned char *pic = screens[1];
-    // if (gamemode == commercial)
-    // {
-    // darken the background image
-    // while (pic != screens[1] + SCREENHEIGHT*SCREENWIDTH)
-    // {
-    //   *pic = colormaps[256*25 + *pic];
-    //   pic++;
-    // }
-    //}
-
-    if (gamemode == commercial)
+    lnames = (patch_t **) Z_Malloc(sizeof(patch_t*) * NUMMAPS,
+				   PU_STATIC, 0);
+    for (i=0 ; i<NUMMAPS ; i++)
     {
-	NUMCMAPS = 32;								
-	lnames = (patch_t **) Z_Malloc(sizeof(patch_t*) * NUMCMAPS,
-				       PU_STATIC, 0);
-	for (i=0 ; i<NUMCMAPS ; i++)
-	{								
-	    sprintf(name, "CWILV%2.2d", i);
-	    lnames[i] = W_CacheLumpName(name, PU_STATIC);
-	}					
+	sprintf(name, "WILV0%d", i);
+	lnames[i] = W_CacheLumpName(name, PU_STATIC);
     }
-    else
-    {
-	lnames = (patch_t **) Z_Malloc(sizeof(patch_t*) * NUMMAPS,
-				       PU_STATIC, 0);
-	for (i=0 ; i<NUMMAPS ; i++)
-	{
-	    sprintf(name, "WILV%d%d", wbs->epsd, i);
-	    lnames[i] = W_CacheLumpName(name, PU_STATIC);
-	}
 
-	// you are here
-	yah[0] = W_CacheLumpName("WIURH0", PU_STATIC);
+    // you are here
+    yah[0] = W_CacheLumpName("WIURH0", PU_STATIC);
 
-	// you are here (alt.)
-	yah[1] = W_CacheLumpName("WIURH1", PU_STATIC);
+    // you are here (alt.)
+    yah[1] = W_CacheLumpName("WIURH1", PU_STATIC);
 
-	// splat
-	splat = W_CacheLumpName("WISPLAT", PU_STATIC); 
+    // splat
+    splat = W_CacheLumpName("WISPLAT", PU_STATIC); 
 	
-	if (wbs->epsd < 3)
+    // animations
+    for (j=0;j<NUMANIMS;j++)
+    {
+	a = &anims[j];
+	for (i=0;i<a->nanims;i++)
 	{
-	    for (j=0;j<NUMANIMS[wbs->epsd];j++)
-	    {
-		a = &anims[wbs->epsd][j];
-		for (i=0;i<a->nanims;i++)
-		{
-		    // MONDO HACK!
-		    if (wbs->epsd != 1 || j != 8) 
-		    {
-			// animations
-			sprintf(name, "WIA%d%.2d%.2d", wbs->epsd, j, i);  
-			a->p[i] = W_CacheLumpName(name, PU_STATIC);
-		    }
-		    else
-		    {
-			// HACK ALERT!
-			a->p[i] = anims[1][4].p[i]; 
-		    }
-		}
-	    }
+	    sprintf(name, "WIA0%.2d%.2d", j, i);  
+	    a->p[i] = W_CacheLumpName(name, PU_STATIC);
 	}
     }
 
@@ -1102,31 +940,17 @@ void WI_unloadData(void)
     for (i=0 ; i<10 ; i++)
 	Z_ChangeTag(num[i], PU_CACHE);
     
-    if (gamemode == commercial)
-    {
-  	for (i=0 ; i<NUMCMAPS ; i++)
-	    Z_ChangeTag(lnames[i], PU_CACHE);
-    }
-    else
-    {
-	Z_ChangeTag(yah[0], PU_CACHE);
-	Z_ChangeTag(yah[1], PU_CACHE);
+    Z_ChangeTag(yah[0], PU_CACHE);
+    Z_ChangeTag(yah[1], PU_CACHE);
 
-	Z_ChangeTag(splat, PU_CACHE);
+    Z_ChangeTag(splat, PU_CACHE);
 
-	for (i=0 ; i<NUMMAPS ; i++)
-	    Z_ChangeTag(lnames[i], PU_CACHE);
+    for (i=0 ; i<NUMMAPS ; i++)
+	Z_ChangeTag(lnames[i], PU_CACHE);
 	
-	if (wbs->epsd < 3)
-	{
-	    for (j=0;j<NUMANIMS[wbs->epsd];j++)
-	    {
-		if (wbs->epsd != 1 || j != 8)
-		    for (i=0;i<anims[wbs->epsd][j].nanims;i++)
-			Z_ChangeTag(anims[wbs->epsd][j].p[i], PU_CACHE);
-	    }
-	}
-    }
+    for (j=0;j<NUMANIMS;j++)
+	for (i=0;i<anims[j].nanims;i++)
+	    Z_ChangeTag(anims[j].p[i], PU_CACHE);
     
     Z_Free(lnames);
 
@@ -1167,21 +991,6 @@ void WI_initVariables(wbstartstruct_t* wbstartstruct)
 
     wbs = wbstartstruct;
 
-#ifdef RANGECHECKING
-    if (gamemode != commercial)
-    {
-      if ( gamemode == retail )
-	RNGCHECK(wbs->epsd, 0, 3);
-      else
-	RNGCHECK(wbs->epsd, 0, 2);
-    }
-    else
-    {
-	RNGCHECK(wbs->last, 0, 8);
-	RNGCHECK(wbs->next, 0, 8);
-    }
-#endif
-
     acceleratestage = 0;
     cnt = bcnt = 0;
     firstrefresh = 1;
@@ -1195,10 +1004,6 @@ void WI_initVariables(wbstartstruct_t* wbstartstruct)
 
     if (!wbs->maxsecret)
 	wbs->maxsecret = 1;
-
-    if ( gamemode != retail )
-      if (wbs->epsd > 2)
-	wbs->epsd -= 3;
 }
 
 void WI_Start(wbstartstruct_t* wbstartstruct)

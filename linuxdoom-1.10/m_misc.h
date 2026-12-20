@@ -44,10 +44,6 @@ M_ReadFile
 
 void M_ScreenShot (void);
 
-void M_LoadDefaults (void);
-
-void M_SaveDefaults (void);
-
 
 int
 M_DrawText

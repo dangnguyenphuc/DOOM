@@ -550,10 +550,6 @@ void P_SpawnPlayer (mapthing_t* mthing)
 
     mobj_t*		mobj;
 
-    // not playing?
-    if (!playeringame)
-	return;					
-
     p = &player;
 
     if (p->playerstate == PST_REBORN)
@@ -638,14 +634,6 @@ void P_SpawnMapThing (mapthing_t* mthing)
 		 mthing->x, mthing->y);
 		
 		
-    // don't spawn any monsters if -nomonsters
-    if (nomonsters
-	&& ( i == MT_SKULL
-	     || (mobjinfo[i].flags & MF_COUNTKILL)) )
-    {
-	return;
-    }
-    
     // spawn it
     x = mthing->x << FRACBITS;
     y = mthing->y << FRACBITS;

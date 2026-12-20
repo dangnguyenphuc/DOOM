@@ -47,9 +47,6 @@ void P_ArchivePlayer (void)
     int		j;
     player_t*	dest;
 		
-	if (!playeringame)
-	    return;
-	
 	PADSAVEP();
 
 	dest = (player_t *)save_p;
@@ -73,9 +70,6 @@ void P_ArchivePlayer (void)
 void P_UnArchivePlayers (void)
 {
     int		j;
-	
-	if (!playeringame)
-	    return;
 	
 	PADSAVEP();
 

@@ -43,37 +43,9 @@
 
 
 
-// ------------------------
-// Command line parameters.
-//
-extern  boolean	nomonsters;	// checkparm of -nomonsters
-extern  boolean	respawnparm;	// checkparm of -respawn
-extern  boolean	fastparm;	// checkparm of -fast
-
-extern  boolean	devparm;	// DEBUG: launched with -devparm
-
-
-
-// -----------------------------------------------------
-// Game Mode - identify IWAD as shareware, retail etc.
-//
-extern GameMode_t	gamemode;
-extern GameMission_t	gamemission;
-
-// Set if homebrew PWAD stuff has been added.
-extern  boolean	modifiedgame;
-
-
 // -------------------------------------------
 // Selected skill type, map etc.
 //
-
-// Defaults for menu, methinks.
-extern  skill_t		startskill;
-extern  int             startepisode;
-extern	int		startmap;
-
-extern  boolean		autostart;
 
 // Selected by user. 
 extern  skill_t         gameskill;
@@ -158,9 +130,6 @@ extern	int		gametic;
 // Bookkeeping on players - state.
 extern	player_t	player;
 
-// Alive? Disconnected?
-extern  boolean		playeringame;
-
 
 
 // Intermission stats.
@@ -179,10 +148,6 @@ extern  int		maxammo[NUMAMMO];
 //-----------------------------------------
 // Internal parameters, used for engine.
 //
-
-// File handling stuff.
-extern	char		basedefault[1024];
-extern  FILE*		debugfile;
 
 // if true, load all graphics at level load
 extern  boolean         precache;

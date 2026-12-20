@@ -182,7 +182,6 @@ void R_InitSpriteDefs (char** namelist)
     int		rotation;
     int		start;
     int		end;
-    int		patched;
 		
     // count the number of sprite names
     check = namelist;
@@ -219,12 +218,7 @@ void R_InitSpriteDefs (char** namelist)
 		frame = lumpinfo[l].name[4] - 'A';
 		rotation = lumpinfo[l].name[5] - '0';
 
-		if (modifiedgame)
-		    patched = W_GetNumForName (lumpinfo[l].name);
-		else
-		    patched = l;
-
-		R_InstallSpriteLump (patched, frame, rotation, false);
+		R_InstallSpriteLump (l, frame, rotation, false);
 
 		if (lumpinfo[l].name[6])
 		{

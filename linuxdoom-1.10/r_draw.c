@@ -623,23 +623,10 @@ void R_FillBackScreen (void)
     int		y; 
     patch_t*	patch;
 
-    // DOOM border patch.
-    char	name1[] = "FLOOR7_2";
-
-    // DOOM II border patch.
-    char	name2[] = "GRNROCK";	
-
-    char*	name;
-	
     if (scaledviewwidth == 320)
 	return;
 	
-    if ( gamemode == commercial)
-	name = name2;
-    else
-	name = name1;
-    
-    src = W_CacheLumpName (name, PU_CACHE); 
+    src = W_CacheLumpName ("FLOOR7_2", PU_CACHE);	// DOOM border patch
     dest = screens[1]; 
 	 
     for (y=0 ; y<SCREENHEIGHT-SBARHEIGHT ; y++) 

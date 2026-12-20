@@ -499,9 +499,6 @@ P_LookForPlayers
     angle_t	an;
     fixed_t	dist;
 
-    if (!playeringame)
-	return false;
-
     if (player.health <= 0)
 	return false;		// dead
 
@@ -658,7 +655,7 @@ void A_Chase (mobj_t*	actor)
     if (actor->flags & MF_JUSTATTACKED)
     {
 	actor->flags &= ~MF_JUSTATTACKED;
-	if (gameskill != sk_nightmare && !fastparm)
+	if (gameskill != sk_nightmare)
 	    P_NewChaseDir (actor);
 	return;
     }
@@ -676,7 +673,7 @@ void A_Chase (mobj_t*	actor)
     if (actor->info->missilestate)
     {
 	if (gameskill < sk_nightmare
-	    && !fastparm && actor->movecount)
+	    && actor->movecount)
 	{
 	    goto nomissile;
 	}
@@ -1469,73 +1466,15 @@ void A_BossDeath (mobj_t* mo)
     thinker_t*	th;
     mobj_t*	mo2;
     line_t	junk;
-		
-    if ( gamemode == commercial)
-    {
-	if (gamemap != 7)
-	    return;
-		
-	if ((mo->type != MT_FATSO)
-	    && (mo->type != MT_BABY))
-	    return;
-    }
-    else
-    {
-	switch(gameepisode)
-	{
-	  case 1:
-	    if (gamemap != 8)
-		return;
 
-	    if (mo->type != MT_BRUISER)
-		return;
-	    break;
-	    
-	  case 2:
-	    if (gamemap != 8)
-		return;
+    // Only E1M8: the Barons of Hell guard the exit.
+    if (gamemap != 8)
+	return;
 
-	    if (mo->type != MT_CYBORG)
-		return;
-	    break;
-	    
-	  case 3:
-	    if (gamemap != 8)
-		return;
-	    
-	    if (mo->type != MT_SPIDER)
-		return;
-	    
-	    break;
-	    
-	  case 4:
-	    switch(gamemap)
-	    {
-	      case 6:
-		if (mo->type != MT_CYBORG)
-		    return;
-		break;
-		
-	      case 8: 
-		if (mo->type != MT_SPIDER)
-		    return;
-		break;
-		
-	      default:
-		return;
-		break;
-	    }
-	    break;
-	    
-	  default:
-	    if (gamemap != 8)
-		return;
-	    break;
-	}
-		
-    }
+    if (mo->type != MT_BRUISER)
+	return;
 
-	if (!playeringame || player.health <= 0)
+    if (player.health <= 0)
 	return;	// no one left alive, so do not end game
     
     // scan the remaining thinkers to see
@@ -1556,54 +1495,8 @@ void A_BossDeath (mobj_t* mo)
     }
 	
     // victory!
-    if ( gamemode == commercial)
-    {
-	if (gamemap == 7)
-	{
-	    if (mo->type == MT_FATSO)
-	    {
-		junk.tag = 666;
-		EV_DoFloor(&junk,lowerFloorToLowest);
-		return;
-	    }
-	    
-	    if (mo->type == MT_BABY)
-	    {
-		junk.tag = 667;
-		EV_DoFloor(&junk,raiseToTexture);
-		return;
-	    }
-	}
-    }
-    else
-    {
-	switch(gameepisode)
-	{
-	  case 1:
-	    junk.tag = 666;
-	    EV_DoFloor (&junk, lowerFloorToLowest);
-	    return;
-	    break;
-	    
-	  case 4:
-	    switch(gamemap)
-	    {
-	      case 6:
-		junk.tag = 666;
-		EV_DoDoor (&junk, blazeOpen);
-		return;
-		break;
-		
-	      case 8:
-		junk.tag = 666;
-		EV_DoFloor (&junk, lowerFloorToLowest);
-		return;
-		break;
-	    }
-	}
-    }
-	
-    G_ExitLevel ();
+    junk.tag = 666;
+    EV_DoFloor (&junk, lowerFloorToLowest);
 }
 
 

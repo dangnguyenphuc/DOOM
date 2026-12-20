@@ -110,7 +110,6 @@ void I_Init (void)
 //
 void I_Quit (void)
 {
-    M_SaveDefaults ();
     I_ShutdownGraphics();
     exit(0);
 }

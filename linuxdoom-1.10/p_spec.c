@@ -33,7 +33,6 @@
 
 #include "i_system.h"
 #include "z_zone.h"
-#include "m_argv.h"
 #include "m_random.h"
 #include "w_wad.h"
 
@@ -1317,5 +1316,4 @@ void P_SpawnSpecials (void)
 	memset(&buttonlist[i],0,sizeof(button_t));
 
     // UNUSED: no horizonal sliders.
-    //	P_InitSlidingDoorFrames();
 }

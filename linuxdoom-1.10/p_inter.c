@@ -392,14 +392,8 @@ P_TouchSpecialThing
 	player->message = GOTSUPER;
 	break;
 	
-      case SPR_MEGA:
-	if (gamemode != commercial)
-	    return;
-	player->health = 200;
-	player->mo->health = player->health;
-	P_GiveArmor (player,2);
-	player->message = GOTMSPHERE;
-	break;
+      case SPR_MEGA:	// DOOM II only
+	return;
 	
 	// cards
 	// leave cards for everyone

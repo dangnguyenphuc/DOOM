@@ -139,8 +139,7 @@ void P_Ticker (void)
     }
     
 
-	if (playeringame)
-	    P_PlayerThink (&player);
+    P_PlayerThink (&player);
 			
     P_RunThinkers ();
     P_UpdateSpecials ();

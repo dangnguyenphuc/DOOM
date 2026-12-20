@@ -175,19 +175,8 @@ boolean P_CheckAmmo (player_t* player)
     // Preferences are set here.
     do
     {
-	if (player->weaponowned[wp_plasma]
-	    && player->ammo[am_cell]
-	    && (gamemode != shareware) )
-	{
-	    player->pendingweapon = wp_plasma;
-	}
-	else if (player->weaponowned[wp_supershotgun] 
-		 && player->ammo[am_shell]>2
-		 && (gamemode == commercial) )
-	{
-	    player->pendingweapon = wp_supershotgun;
-	}
-	else if (player->weaponowned[wp_chaingun]
+	// Shareware: no plasma rifle, BFG or super shotgun.
+	if (player->weaponowned[wp_chaingun]
 		 && player->ammo[am_clip])
 	{
 	    player->pendingweapon = wp_chaingun;
@@ -209,12 +198,6 @@ boolean P_CheckAmmo (player_t* player)
 		 && player->ammo[am_misl])
 	{
 	    player->pendingweapon = wp_missile;
-	}
-	else if (player->weaponowned[wp_bfg]
-		 && player->ammo[am_cell]>40
-		 && (gamemode != shareware) )
-	{
-	    player->pendingweapon = wp_bfg;
 	}
 	else
 	{

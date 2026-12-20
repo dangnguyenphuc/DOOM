@@ -6,40 +6,25 @@
 # (XWayland included) don't offer. So this starts Xephyr, a nested X server,
 # with an 8-bit screen, and runs the game inside it.
 #
+# Settings (WAD, skill, start map, scale, keys) are in doomconfig.h.
+#
 # Usage:
-#   ./run.sh                 default test args (see DEFAULT_ARGS)
-#   ./run.sh -warp 1 3       your own args replace the defaults
-#   ./run.sh -2              no -warp: title screen and menu
+#   ./run.sh                 start at CFG_START_MAP (E1M1)
+#   ./run.sh -warp 3         start at E1M3
 #
 # Environment:
-#   DOOMWADDIR    folder with the IWAD (default: wads/ next to this script)
 #   DOOM_DISPLAY  display number for Xephyr (default: :2)
 #
 # Needs: sudo dnf install xorg-x11-server-Xephyr
-
-# -2: 640x400 window   -skill 3: Hurt Me Plenty   -warp 1 1: start in E1M1
-DEFAULT_ARGS="-2 -skill 3 -warp 1 1"
 
 set -e
 
 here=$(cd "$(dirname "$0")" && pwd)
 doom="$here/linux/linuxxdoom"
-
-export DOOMWADDIR="${DOOMWADDIR:-$here/wads}"
 doom_display="${DOOM_DISPLAY:-:2}"
-
-if [ $# -eq 0 ]; then
-    # shellcheck disable=SC2086
-    set -- $DEFAULT_ARGS
-fi
 
 if [ ! -x "$doom" ]; then
     echo "run.sh: $doom not found; run make first" >&2
-    exit 1
-fi
-
-if ! ls "$DOOMWADDIR"/*.wad >/dev/null 2>&1; then
-    echo "run.sh: no .wad files in $DOOMWADDIR" >&2
     exit 1
 fi
 
@@ -48,13 +33,10 @@ if ! command -v Xephyr >/dev/null 2>&1; then
     exit 1
 fi
 
-# Window size follows the -1/-2/-3/-4 scale flag (the game is 320x200).
-scale=1
-for arg in "$@"; do
-    case "$arg" in
-        -1|-2|-3|-4) scale=${arg#-} ;;
-    esac
-done
+# Window size follows CFG_SCREEN_SCALE (the game is 320x200).
+scale=$(sed -n 's/^#define[[:space:]]*CFG_SCREEN_SCALE[[:space:]]*\([0-9]\).*/\1/p' \
+    "$here/doomconfig.h")
+scale=${scale:-1}
 width=$((320 * scale))
 height=$((200 * scale))
 
@@ -89,9 +71,9 @@ if [ ! -S "$socket" ]; then
     done
 fi
 
-echo "run.sh: DOOMWADDIR=$DOOMWADDIR DISPLAY=$doom_display${started_xephyr:+ (Xephyr)}"
-echo "run.sh: $doom $*"
+echo "run.sh: DISPLAY=$doom_display${started_xephyr:+ (Xephyr)} $doom $*"
 
+# The WAD path in doomconfig.h is relative to this folder.
 # Not exec: the trap above stops Xephyr when the game exits.
 cd "$here"
 DISPLAY="$doom_display" "$doom" "$@"
